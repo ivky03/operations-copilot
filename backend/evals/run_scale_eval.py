@@ -18,6 +18,7 @@ which Groq refuses outright. That is why the full-against-retrieved comparison u
 import argparse
 import json
 import time
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -166,6 +167,20 @@ def render(trials: list[Trial], oracle: dict) -> str:
                     f"| {_num(s['prompt_tokens_median'])} "
                     f"| {s['latency_ms_median']:,} ms |"
                 )
+        calls = [c for t in trials if t.model == model for c in t.calls]
+        ok = sorted(c["latency_ms"] for c in calls if c["status"] == "ok")
+        failed = Counter((c.get("error") or c["status"]) for c in calls if c["status"] != "ok")
+        tokens = sum(
+            (c["prompt_tokens"] or 0) + (c["completion_tokens"] or 0)
+            for c in calls
+            if c["status"] == "ok"
+        )
+        out += [
+            "",
+            f"Model calls: {len(ok)} answered (median {ok[len(ok) // 2]:,} ms each), "
+            f"{tokens:,} tokens in all; not answered: {dict(failed) or 'none'}. Planning "
+            "latency includes waiting out rate limits (HTTP 429).",
+        ]
         paired = [r for r in model_rows if "paired" in r]
         if paired:
             out += ["", "Same cases, both modes: right in one mode only", ""]
