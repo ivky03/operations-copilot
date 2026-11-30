@@ -16,8 +16,10 @@ from app.query.catalog import Catalog
 from evals.golden import GOLDEN_DIR, load_golden
 from evals.scale_eval import (
     QuotaExhausted,
+    Trial,
     answer_key_mismatches,
     run_trial,
+    same_numbers,
     summarise,
     trials_to_run,
 )
@@ -112,3 +114,27 @@ def test_the_run_refuses_a_database_that_disagrees_with_the_answer_key(db, exper
     stale = {**key, REVENUE: [{**key[REVENUE][0], "rows": [{"net_sales": 1.0}]}]}
     (mismatch,) = answer_key_mismatches(db, [cases[REVENUE]], stale, catalogs)
     assert mismatch.startswith(f"{REVENUE}: expected")
+
+
+def test_same_numbers_ignores_labels_but_not_values():
+    oracle = [
+        {
+            "query": {"metric": "hours_worked", "group_by": ["store_name"]},
+            "rows": [
+                {"store_name": "Berlin Store", "hours_worked": 552.5},
+                {"store_name": "UK Online", "hours_worked": 279.0},
+            ],
+        }
+    ]
+
+    def trial(rows):
+        return Trial(
+            "c15-06", "calculation", "operations", 15, "full", "fake", "answered", False,
+            True, ["hours_worked"], 13, [], 100, 1, 900,
+            evidence=[{"metric": "hours_worked", "rows": rows}],
+        )  # fmt: skip
+
+    by_id = [{"store_id": "S02", "hours_worked": 279.0}, {"store_id": "S05", "hours_worked": 552.5}]
+    assert same_numbers(trial(by_id), oracle)
+    wrong = [{"store_id": "S02", "hours_worked": 279.0}, {"store_id": "S05", "hours_worked": 9.0}]
+    assert not same_numbers(trial(wrong), oracle)

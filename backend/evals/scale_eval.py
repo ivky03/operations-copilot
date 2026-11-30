@@ -35,7 +35,7 @@ from app.query.compiler import compile_plan
 from app.query.executor import QueryTimeoutError, execute
 from app.query.plan import QueryPlan
 from app.query.schema_retrieval import select_tables
-from evals.answer_eval import data_matches, rows_match
+from evals.answer_eval import _round, data_matches, rows_match, unqualify
 from evals.golden import plan_from_oracle_spec
 from evals.schema_eval import SIZES, experiment_sizes
 
@@ -91,6 +91,26 @@ def answer_key_mismatches(
                 if not rows_match(option["rows"], rows, spec["metric"], False):
                     out.append(f"{case['id']}: expected {option['rows'][:2]}, got {rows[:2]}")
     return out
+
+
+def same_numbers(trial: "Trial", oracle: list[dict]) -> bool:
+    """The plan computed the expected values, however its rows are labelled. A diagnostic
+    beside `correct`: rows grouped by store_id instead of store_name hold the right numbers but
+    are scored wrong, since "S01: 534.5 hours" is a worse answer for a person."""
+
+    def values(rows: list[dict], metric: str) -> list:
+        return sorted(_round(metric, r.get(metric)) or 0 for r in unqualify(rows))
+
+    for item in oracle:
+        options = item.get("any_of", [item])
+        if not any(
+            values(o["rows"], o["query"]["metric"]) == values(e["rows"], o["query"]["metric"])
+            for o in options
+            for e in trial.evidence
+            if e["metric"].rsplit(".", 1)[-1] == o["query"]["metric"]
+        ):
+            return False
+    return True
 
 
 def expected_metrics(oracle: list[dict]) -> set[str]:
@@ -192,7 +212,7 @@ def run_trial(
     )
 
 
-def summarise(trials: list[Trial]) -> list[dict]:
+def summarise(trials: list[Trial], oracle: dict | None = None) -> list[dict]:
     """One row per (model, size): each mode's results, and the paired comparison.
 
     The same cases run in both modes, so the useful comparison is per case: how many each
@@ -216,6 +236,9 @@ def summarise(trials: list[Trial]) -> list[dict]:
                     "cases": len(ts),
                     "correct": sum(t.correct for t in ts),
                     "right_metric": sum(t.right_metric for t in ts),
+                    "same_numbers": sum(same_numbers(t, oracle[t.case_id]) for t in ts)
+                    if oracle
+                    else None,
                     "errors": sum(t.status == "error" for t in ts),
                     "tables_shown": round(sum(t.tables_shown for t in ts) / len(ts), 1)
                     if ts

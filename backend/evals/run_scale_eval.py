@@ -128,8 +128,8 @@ def run(args: argparse.Namespace) -> None:
         time.sleep(args.delay)
 
 
-def render(trials: list[Trial]) -> str:
-    rows = summarise(trials)
+def render(trials: list[Trial], oracle: dict) -> str:
+    rows = summarise(trials, oracle)
     out = [
         f"# Scale experiment: full against retrieved schema ({datetime.now(UTC).date()})",
         "",
@@ -139,6 +139,8 @@ def render(trials: list[Trial]) -> str:
         "",
         f"Commits: {', '.join(sorted(_commits()))}. Retrieved mode uses k = 5 "
         "plus the tables those need. *Correct* = the computed rows match the oracle's. "
+        "*Same numbers* = the expected values, however the rows are labelled (grouping by "
+        "store_id instead of store_name is not *correct*, but is counted here). "
         "*Right metric* = the plan used an expected metric. Tokens are the provider's "
         "count for the planning calls (a retry adds a second call).",
         "",
@@ -147,9 +149,9 @@ def render(trials: list[Trial]) -> str:
         out += [
             f"## {model}",
             "",
-            "| Tables | Mode | Correct | Right metric | Errors | Tables shown "
+            "| Tables | Mode | Correct | Same numbers | Right metric | Errors | Tables shown "
             "| Prompt tokens (median) | Planning latency (median) |",
-            "|---:|---|---:|---:|---:|---:|---:|---:|",
+            "|---:|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
         model_rows = [r for r in rows if r["model"] == model]
         for r in model_rows:
@@ -159,6 +161,7 @@ def render(trials: list[Trial]) -> str:
                     continue
                 out.append(
                     f"| {r['size']} | {m} | {s['correct']}/{s['cases']} "
+                    f"| {s['same_numbers']}/{s['cases']} "
                     f"| {s['right_metric']}/{s['cases']} | {s['errors']} | {s['tables_shown']} "
                     f"| {_num(s['prompt_tokens_median'])} "
                     f"| {s['latency_ms_median']:,} ms |"
@@ -214,9 +217,10 @@ def main() -> None:
     trials = [t for path in sorted(TRIALS.glob("*.jsonl")) for t in load_trials(path)]
     if not trials:
         return
+    oracle = json.loads((GOLDEN_DIR / "stage_c.expected.json").read_text())
     stem = f"{datetime.now(UTC).date()}-{_git('rev-parse', '--short', 'HEAD')}-stage_c-scale"
-    (REPORTS / f"{stem}.md").write_text(render(trials))
-    (REPORTS / f"{stem}.json").write_text(json.dumps(summarise(trials), indent=2) + "\n")
+    (REPORTS / f"{stem}.md").write_text(render(trials, oracle))
+    (REPORTS / f"{stem}.json").write_text(json.dumps(summarise(trials, oracle), indent=2) + "\n")
     print(f"→ {REPORTS / stem}.md")
 
 
