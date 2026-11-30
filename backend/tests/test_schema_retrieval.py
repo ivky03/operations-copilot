@@ -163,11 +163,13 @@ def test_how_tables_are_chosen_is_part_of_the_cache_key(stage_b, monkeypatch):
     db = stage_b
     readable = cache.readable_versions(db, user(db, OPS))
     planner, _ = fake()
-    full = cache.cache_key("Net sales?", readable, planner, planner)
-    monkeypatch.setenv("SCHEMA_MODE", "retrieved")
-    get_settings.cache_clear()
+    keys = {}
     try:
-        assert cache.cache_key("Net sales?", readable, planner, planner) != full
+        for mode in ("full", "retrieved"):
+            monkeypatch.setenv("SCHEMA_MODE", mode)
+            get_settings.cache_clear()
+            keys[mode] = cache.cache_key("Net sales?", readable, planner, planner)
+        assert keys["full"] != keys["retrieved"]
     finally:
         monkeypatch.delenv("SCHEMA_MODE")
         get_settings.cache_clear()
