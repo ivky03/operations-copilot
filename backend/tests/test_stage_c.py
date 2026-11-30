@@ -16,7 +16,8 @@ from app.models import Group, Role, User
 from app.security import hash_password
 from datagen.stage_c import SIZE_30, generate_stage_c
 from datagen.stage_c_docs import generate_documents
-from tests.test_stage_b import plan_from_oracle_spec, run
+from evals.golden import plan_from_oracle_spec
+from tests.test_stage_b import run
 
 DATA = STAGE_C.parent
 

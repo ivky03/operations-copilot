@@ -14,7 +14,13 @@ import pytest
 from app.llm.client import LLMClient
 from app.query.catalog import Catalog
 from evals.golden import GOLDEN_DIR, load_golden
-from evals.scale_eval import QuotaExhausted, run_trial, summarise, trials_to_run
+from evals.scale_eval import (
+    QuotaExhausted,
+    answer_key_mismatches,
+    run_trial,
+    summarise,
+    trials_to_run,
+)
 from evals.schema_eval import experiment_sizes
 from tests.test_answer_pipeline import FakeProvider
 from tests.test_stage_c import published  # noqa: F401 - fixture: Stage C seeded and published
@@ -96,3 +102,13 @@ def test_a_rate_limit_stops_the_run_rather_than_counting_as_a_miss(experiment):
     limited = httpx.HTTPStatusError("429", request=request, response=response)
     with pytest.raises(QuotaExhausted):
         trial(4, "full", *[limited] * 4)
+
+
+@pytest.mark.integration
+def test_the_run_refuses_a_database_that_disagrees_with_the_answer_key(db, experiment):
+    cases, catalogs, _ = experiment
+    key = json.loads((GOLDEN_DIR / "stage_c.expected.json").read_text())
+    assert answer_key_mismatches(db, list(cases.values()), key, catalogs) == []
+    stale = {**key, REVENUE: [{**key[REVENUE][0], "rows": [{"net_sales": 1.0}]}]}
+    (mismatch,) = answer_key_mismatches(db, [cases[REVENUE]], stale, catalogs)
+    assert mismatch.startswith(f"{REVENUE}: expected")

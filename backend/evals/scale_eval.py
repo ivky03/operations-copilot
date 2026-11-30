@@ -33,8 +33,10 @@ from app.models import User
 from app.query.catalog import Catalog, PlanError
 from app.query.compiler import compile_plan
 from app.query.executor import QueryTimeoutError, execute
+from app.query.plan import QueryPlan
 from app.query.schema_retrieval import select_tables
-from evals.answer_eval import data_matches
+from evals.answer_eval import data_matches, rows_match
+from evals.golden import plan_from_oracle_spec
 from evals.schema_eval import SIZES, experiment_sizes
 
 MODES = ("full", "retrieved")
@@ -59,6 +61,8 @@ class Trial:
     latency_ms: int
     notes: list[str] = field(default_factory=list)
     calls: list[dict] = field(default_factory=list)
+    plans: list[dict] = field(default_factory=list)  # the planner's queries, as written
+    evidence: list[dict] = field(default_factory=list)  # computed rows, for diagnosing misses
 
     @property
     def key(self) -> tuple:
@@ -67,6 +71,26 @@ class Trial:
 
 class QuotaExhausted(Exception):  # noqa: N818 - stop the run; it resumes from the saved trials
     pass
+
+
+def answer_key_mismatches(
+    db: Session, cases: list[dict], oracle: dict, catalogs: dict[str, Catalog]
+) -> list[str]:
+    """Run every answer-key query, as a perfect planner would write it, against this database.
+
+    Any disagreement means the database doesn't hold the data the key was computed from (for
+    example, published before the generator last changed), and every trial would be scored
+    against the wrong numbers."""
+    out = []
+    for case in cases:
+        for item in oracle[case["id"]]:
+            for option in item.get("any_of", [item]):
+                spec = option["query"]
+                plan = QueryPlan(**plan_from_oracle_spec(spec))
+                rows = execute(compile_plan(plan, catalogs[case["persona"]])).rows
+                if not rows_match(option["rows"], rows, spec["metric"], False):
+                    out.append(f"{case['id']}: expected {option['rows'][:2]}, got {rows[:2]}")
+    return out
 
 
 def expected_metrics(oracle: list[dict]) -> set[str]:
@@ -100,6 +124,7 @@ def run_trial(
     notes: list[str] = []
     evidence: list[dict] = []
     metrics: list[str] = []
+    plans: list[dict] = []
     shown = None
     if mode == "retrieved":
         shown = select_tables(db, catalog, [case["question"]], k).tables
@@ -115,6 +140,7 @@ def run_trial(
             notes.append(f"said unanswerable: {plan.reason}")
         for i, query in enumerate(plan.queries if plan.kind == "data" else [], start=1):
             metrics.append(query.metric)
+            plans.append(query.model_dump(mode="json", exclude_defaults=True))
             grounded = _ground_plan(db, catalog, query, case["question"], notes)
             compiled = compile_plan(grounded, catalog)
             item = build_evidence(i, grounded, compiled, execute(compiled))
@@ -161,6 +187,8 @@ def run_trial(
         latency_ms=latency,
         notes=notes,
         calls=[asdict(c) for c in calls],
+        plans=plans,
+        evidence=evidence,
     )
 
 

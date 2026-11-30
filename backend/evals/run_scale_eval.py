@@ -30,7 +30,15 @@ from app.models import User
 from app.query.catalog import Catalog
 from evals.golden import GOLDEN_DIR, load_golden
 from evals.run_answer_eval import PERSONAS, REPORTS, _git, check_stage
-from evals.scale_eval import MODES, QuotaExhausted, Trial, run_trial, summarise, trials_to_run
+from evals.scale_eval import (
+    MODES,
+    QuotaExhausted,
+    Trial,
+    answer_key_mismatches,
+    run_trial,
+    summarise,
+    trials_to_run,
+)
 from evals.schema_eval import SIZES
 
 TRIALS = REPORTS / "scale"
@@ -73,6 +81,12 @@ def run(args: argparse.Namespace) -> None:
     check_stage(db, "stage_c")
     users = {p: db.scalar(select(User).where(User.email == e)) for p, e in PERSONAS.items()}
     catalogs = {p: Catalog.for_user(db, u) for p, u in users.items()}
+    if mismatches := answer_key_mismatches(db, golden["cases"], oracle, catalogs):
+        raise SystemExit(
+            f"This database disagrees with the answer key on {len(mismatches)} questions "
+            f"(first: {mismatches[0]}). Re-seed and publish Stage C from the current data."
+        )
+    db.rollback()
     llm, model = planner_client(args.provider)
     path = TRIALS / f"{args.provider}.jsonl"
     TRIALS.mkdir(parents=True, exist_ok=True)
