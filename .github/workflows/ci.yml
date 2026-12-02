@@ -75,6 +75,10 @@ jobs:
           key: fastembed-bge-small-en-v1.5
       - name: Tests (unit, integration, end-to-end)
         run: uv run pytest -v
+        env:
+          # The backup tests run pg_dump/pg_restore inside the Postgres service container, so
+          # their version always matches the server's (the runner's Ubuntu ships another).
+          BACKUP_PG_CONTAINER: ${{ job.services.postgres.id }}
 
   frontend:
     runs-on: ubuntu-latest
