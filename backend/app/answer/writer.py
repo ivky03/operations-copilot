@@ -95,6 +95,7 @@ def write_answer(
     calls: list[CallRecord],
     feedback: str | None = None,
     passages: list[Passage] | None = None,
+    deadline: float | None = None,
 ) -> WrittenAnswer:
     content = f"# Question\n{question}"
     if evidence:
@@ -110,7 +111,7 @@ def write_answer(
         )
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
     purpose = "answer_retry" if feedback else "answer"
-    return llm.complete_json(purpose, messages, WrittenAnswer, calls)
+    return llm.complete_json(purpose, messages, WrittenAnswer, calls, deadline)
 
 
 def _fmt(value: object, unit: str | None, is_metric: bool) -> str:

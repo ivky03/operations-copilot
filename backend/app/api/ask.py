@@ -7,6 +7,7 @@ GET  /api/conversations            your conversations, most recent first
 GET  /api/conversations/{id}       one conversation with every turn's answer and evidence
 PATCH/DELETE /api/conversations/{id}
 
+Asking is subject to usage limits (app/usage.py): over a limit, 429 with a Retry-After header.
 Conversations are private to their owner: anyone else gets 404, as if it didn't exist.
 A saved turn that used a source the viewer can no longer read is redacted when shown; one that
 used a since-deleted source has had its content erased for everyone.
@@ -33,6 +34,7 @@ from app.config import get_settings
 from app.db import _session_factory, get_db
 from app.llm.client import LLMClient, build_client
 from app.models import AnswerRun, Conversation, User
+from app.usage import UsageLimitExceeded, admit
 
 router = APIRouter(prefix="/api", tags=["ask"])
 log = logging.getLogger(__name__)
@@ -170,6 +172,19 @@ def _from_run(run: AnswerRun, readable: set[str]) -> AskResponse:
     )
 
 
+def _admit(db: Session, user: User) -> None:
+    """Refuse with 429 + Retry-After before any model call if a usage limit is reached."""
+    try:
+        admit(db, user)
+    except UsageLimitExceeded as e:
+        log.info("question refused: %s limit", e.limit)
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            e.message,
+            headers={"Retry-After": str(e.retry_after)},
+        ) from None
+
+
 def _conversation_for(db: Session, user: User, body: AskRequest) -> Conversation:
     if body.conversation_id:
         return _own_conversation(db, user, body.conversation_id)
@@ -202,6 +217,7 @@ async def ask_stream(
 ) -> StreamingResponse:
     """Server-sent events: `step`, `planned`, `evidence`, `passages`, then `answer` (the same
     object /api/ask returns) or `error`. The answer text arrives only after verification."""
+    _admit(db, user)
     conversation = _conversation_for(db, user, body)
     db.commit()  # the worker uses its own session, so the conversation must be committed
     user_id, conversation_id = user.id, conversation.id
@@ -249,6 +265,7 @@ async def ask(
     planner: LLMClient = Depends(get_planner_llm),
     writer: LLMClient = Depends(get_writer_llm),
 ) -> AskResponse:
+    _admit(db, user)
     conversation = _conversation_for(db, user, body)
     # The pipeline makes blocking network and database calls: keep them off the event loop.
     result = await run_in_threadpool(

@@ -70,7 +70,18 @@ class Settings(BaseSettings):
     # Fallback: chosen from live probes (2026-11-18): answered in ~0.5 s while the larger
     # free-tier Flash models returned 503 "high demand" or timed out. Change here if that shifts.
     llm_fallback_model: str = "gemini-3.5-flash-lite"
-    llm_timeout_seconds: float = 45.0
+    llm_timeout_seconds: float = 45.0  # one model call
+    # One whole answer: every model call, retry and rate-limit wait together. When less time is
+    # left than a wait needs, the client switches provider or gives up instead of waiting.
+    answer_deadline_seconds: float = 90.0
+
+    # Usage limits (app/usage.py), checked before any model call; 0 turns a limit off.
+    # Measured on Stage A (262 questions): median 2,800 tokens per question, 95th percentile
+    # 4,100. A day's allowance of 60,000 is roughly 15-20 questions per person; 250,000 for
+    # everyone is Groq's free daily allowance (~200,000) plus some of Gemini's.
+    ask_limit_per_minute: int = 6
+    user_daily_token_budget: int = 60_000
+    org_daily_token_budget: int = 250_000
 
     # Answer cache (app/answer/cache.py). Keys change whenever a readable source gets a new
     # version, so the lifetime only bounds how long a model's phrasing is reused.

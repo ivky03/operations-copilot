@@ -304,7 +304,7 @@ export function Chat({ onSessionExpired }: { onSessionExpired: () => void }) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
-  }, [turns.length, pending]);
+  }, [turns.length, pending, error]); // an error is shown below the last turn: bring it into view
 
   async function open(id: string) {
     setError(null);
@@ -406,7 +406,7 @@ export function Chat({ onSessionExpired }: { onSessionExpired: () => void }) {
             {error}
           </p>
         )}
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-end" />
         <form
           className="ask-row composer"
           onSubmit={(e) => {
