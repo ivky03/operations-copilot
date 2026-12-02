@@ -12,6 +12,7 @@ import time
 import pytest
 from botocore.exceptions import EndpointConnectionError
 from sqlalchemy import create_engine, func, select, text
+from sqlalchemy.engine import make_url
 
 from app.models import Job
 from tests.conftest import _clear_caches, login
@@ -26,7 +27,8 @@ STAFF = "someone@example.com"
 def _unreachable_database():
     """Point the app at a port where nothing listens, as if Postgres had stopped."""
     real = os.environ["DATABASE_URL"]
-    os.environ["DATABASE_URL"] = real.replace(":5433/", ":1/")
+    dead = make_url(real).set(port=1)  # whatever port the real one uses (5433 here, 5432 in CI)
+    os.environ["DATABASE_URL"] = dead.render_as_string(hide_password=False)
     _clear_caches()
     return real
 
