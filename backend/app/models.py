@@ -419,6 +419,8 @@ class LlmCall(Base):
     Prompts are not stored here; the answer run holds the structured trace."""
 
     __tablename__ = "llm_calls"
+    # Usage limits (app/usage.py) add up today's tokens on every question.
+    __table_args__ = (Index("ix_llm_calls_at", "at"),)
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     at: Mapped[datetime] = _created_at()
@@ -433,6 +435,21 @@ class LlmCall(Base):
     completion_tokens: Mapped[int | None] = mapped_column(Integer)
     latency_ms: Mapped[int] = mapped_column(Integer, nullable=False)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class AskAdmission(Base):
+    """One question let through the usage limits (app/usage.py), recorded *before* it is
+    answered. Counting these, rather than saved answers, means questions still being answered
+    count too, so firing several at once can't slip past the per-minute limit."""
+
+    __tablename__ = "ask_admissions"
+    __table_args__ = (Index("ix_ask_admissions_user_at", "user_id", "at"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    at: Mapped[datetime] = _created_at()
 
 
 class Job(Base):
