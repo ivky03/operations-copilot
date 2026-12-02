@@ -5,7 +5,7 @@ import json
 import pytest
 from sqlalchemy import select
 
-from app.api.ask import get_planner_llm, get_writer_llm
+from app.api.ask import EvidenceOut, get_planner_llm, get_writer_llm
 from app.cli import publish_reference, seed_reference
 from app.main import app
 from app.models import AnswerRun, User
@@ -62,7 +62,8 @@ def test_steps_and_evidence_arrive_before_the_verified_answer(client, scripted, 
         "planning", "querying", "writing", "verifying",
     ]  # fmt: skip
     evidence = dict(events)["evidence"]["items"][0]
-    assert evidence["rows"] == [{"net_sales": -509.0}] and "definition" not in evidence
+    assert evidence["rows"] == [{"net_sales": -509.0}]
+    assert set(evidence) == set(EvidenceOut.model_fields)  # the API's shape, nothing more
     answer = events[-1][1]
     assert answer["status"] == "answered" and "-€509.00" in answer["answer"]
     assert db.get(AnswerRun, answer["run_id"]).status == "answered"  # saved like /api/ask
