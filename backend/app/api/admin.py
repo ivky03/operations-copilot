@@ -1,4 +1,5 @@
-"""Administrator endpoints: users, group membership, source registration, grants and deletion.
+"""Administrator endpoints: users, group membership, source registration, grants, deletion,
+and operational metrics (aggregates only: no questions, answers or names).
 
 Every route depends on `require_admin`, so non-admins get 403 and anonymous callers get 401.
 Every change is written to the audit log in the same transaction.
@@ -7,7 +8,7 @@ Every change is written to the audit log in the same transaction.
 import re
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from psycopg.errors import LockNotAvailable
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -21,6 +22,7 @@ from app.db import get_db
 from app.ingest import lifecycle
 from app.ingest.manifest import DATASET_SLUG, SLUG
 from app.ingest.publish import PublishError
+from app.metrics import collect
 from app.models import (
     Group,
     Role,
@@ -270,3 +272,77 @@ def delete_source(
     # Files are removed after the commit: if this fails, the worker's sweeper retries.
     report.files_removed = lifecycle.try_purge_uploads(slug)
     return DeleteOut(**report.__dict__)
+
+
+class LatencyOut(BaseModel):
+    count: int
+    p50: int | None
+    p95: int | None
+
+
+class AnswerMetrics(BaseModel):
+    total: int
+    by_status: dict[str, int]
+    cached: int
+    cache_hit_rate: float | None
+    refused: dict[str, int]  # questions refused by a usage limit, by limit
+
+
+class ProviderCalls(BaseModel):
+    ok: int
+    failed: int
+
+
+class ModelMetrics(BaseModel):
+    primary: str
+    calls_by_provider: dict[str, ProviderCalls]
+    errors: dict[str, int]  # failed calls by error, most frequent first
+    answers_with_calls: int
+    answers_using_backup: int
+    backup_rate: float | None
+
+
+class TokenMetrics(BaseModel):
+    total: int
+    per_answer_p50: int | None
+    per_answer_p95: int | None
+    today: int
+    org_daily_budget: int
+
+
+class CostMetrics(BaseModel):
+    actual: float  # free tiers: nothing is billed
+    list_price_total: float  # what the same tokens would cost at list prices
+    list_price_per_answer: float | None
+    prices_as_of: str
+    unpriced_calls: int
+
+
+class JobMetrics(BaseModel):
+    by_status: dict[str, int]
+    stuck: int  # running, but the worker's lock has expired
+
+
+class DayMetrics(BaseModel):
+    day: str
+    answers: int
+    p95_ms: int | None
+    tokens: int
+
+
+class Metrics(BaseModel):
+    days: int
+    since: datetime
+    answers: AnswerMetrics
+    latency_ms: dict[str, LatencyOut]  # "fresh" and "cached"
+    models: ModelMetrics
+    tokens: TokenMetrics
+    cost_usd: CostMetrics
+    jobs: JobMetrics
+    daily: list[DayMetrics]
+
+
+@router.get("/metrics")
+def metrics(days: int = Query(7, ge=1, le=90), db: Session = Depends(get_db)) -> Metrics:
+    """Answers, latency, model calls, tokens, cost, usage refusals and jobs over the last days."""
+    return Metrics.model_validate(collect(db, days))

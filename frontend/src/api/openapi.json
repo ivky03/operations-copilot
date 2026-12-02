@@ -62,6 +62,52 @@
         "title": "AdminSourceOut",
         "type": "object"
       },
+      "AnswerMetrics": {
+        "properties": {
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "cache_hit_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Hit Rate"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "integer"
+          },
+          "refused": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Refused",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_status",
+          "cached",
+          "cache_hit_rate",
+          "refused"
+        ],
+        "title": "AnswerMetrics",
+        "type": "object"
+      },
       "AskRequest": {
         "properties": {
           "conversation_id": {
@@ -409,6 +455,46 @@
         "title": "ConversationSummary",
         "type": "object"
       },
+      "CostMetrics": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "number"
+          },
+          "list_price_per_answer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Price Per Answer"
+          },
+          "list_price_total": {
+            "title": "List Price Total",
+            "type": "number"
+          },
+          "prices_as_of": {
+            "title": "Prices As Of",
+            "type": "string"
+          },
+          "unpriced_calls": {
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actual",
+          "list_price_total",
+          "list_price_per_answer",
+          "prices_as_of",
+          "unpriced_calls"
+        ],
+        "title": "CostMetrics",
+        "type": "object"
+      },
       "CreateUser": {
         "properties": {
           "display_name": {
@@ -446,6 +532,41 @@
           "password"
         ],
         "title": "CreateUser",
+        "type": "object"
+      },
+      "DayMetrics": {
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "answers",
+          "p95_ms",
+          "tokens"
+        ],
+        "title": "DayMetrics",
         "type": "object"
       },
       "DeleteOut": {
@@ -772,6 +893,27 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "JobMetrics": {
+        "properties": {
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "stuck": {
+            "title": "Stuck",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by_status",
+          "stuck"
+        ],
+        "title": "JobMetrics",
+        "type": "object"
+      },
       "JobOut": {
         "properties": {
           "attempts": {
@@ -903,6 +1045,43 @@
         "title": "JobOut",
         "type": "object"
       },
+      "LatencyOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "p50": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50"
+          },
+          "p95": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95"
+          }
+        },
+        "required": [
+          "count",
+          "p50",
+          "p95"
+        ],
+        "title": "LatencyOut",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -940,6 +1119,112 @@
           }
         },
         "title": "MarkRead",
+        "type": "object"
+      },
+      "Metrics": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/AnswerMetrics"
+          },
+          "cost_usd": {
+            "$ref": "#/components/schemas/CostMetrics"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DayMetrics"
+            },
+            "title": "Daily",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "jobs": {
+            "$ref": "#/components/schemas/JobMetrics"
+          },
+          "latency_ms": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LatencyOut"
+            },
+            "title": "Latency Ms",
+            "type": "object"
+          },
+          "models": {
+            "$ref": "#/components/schemas/ModelMetrics"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/TokenMetrics"
+          }
+        },
+        "required": [
+          "days",
+          "since",
+          "answers",
+          "latency_ms",
+          "models",
+          "tokens",
+          "cost_usd",
+          "jobs",
+          "daily"
+        ],
+        "title": "Metrics",
+        "type": "object"
+      },
+      "ModelMetrics": {
+        "properties": {
+          "answers_using_backup": {
+            "title": "Answers Using Backup",
+            "type": "integer"
+          },
+          "answers_with_calls": {
+            "title": "Answers With Calls",
+            "type": "integer"
+          },
+          "backup_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Rate"
+          },
+          "calls_by_provider": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProviderCalls"
+            },
+            "title": "Calls By Provider",
+            "type": "object"
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Errors",
+            "type": "object"
+          },
+          "primary": {
+            "title": "Primary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "primary",
+          "calls_by_provider",
+          "errors",
+          "answers_with_calls",
+          "answers_using_backup",
+          "backup_rate"
+        ],
+        "title": "ModelMetrics",
         "type": "object"
       },
       "NotificationOut": {
@@ -1067,6 +1352,24 @@
           "content"
         ],
         "title": "PassageOut",
+        "type": "object"
+      },
+      "ProviderCalls": {
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "failed"
+        ],
+        "title": "ProviderCalls",
         "type": "object"
       },
       "QueryOut": {
@@ -1514,6 +1817,53 @@
         "title": "TimeRange",
         "type": "object"
       },
+      "TokenMetrics": {
+        "properties": {
+          "org_daily_budget": {
+            "title": "Org Daily Budget",
+            "type": "integer"
+          },
+          "per_answer_p50": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Answer P50"
+          },
+          "per_answer_p95": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Answer P95"
+          },
+          "today": {
+            "title": "Today",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "per_answer_p50",
+          "per_answer_p95",
+          "today",
+          "org_daily_budget"
+        ],
+        "title": "TokenMetrics",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "display_name": {
@@ -1794,6 +2144,52 @@
           }
         },
         "summary": "List Groups",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/metrics": {
+      "get": {
+        "description": "Answers, latency, model calls, tokens, cost, usage refusals and jobs over the last days.",
+        "operationId": "metrics_api_admin_metrics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Metrics",
         "tags": [
           "admin"
         ]
