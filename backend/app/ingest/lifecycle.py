@@ -29,7 +29,6 @@ from sqlalchemy.orm import Session
 from app import audit, notifications
 from app.answer import cache
 from app.aws import get_client
-from app.config import get_settings
 from app.ingest.manifest import Manifest
 from app.ingest.publish import (
     DATASET_SCHEMA,
@@ -188,7 +187,8 @@ def _close_jobs(db: Session, source: Source) -> int:
 
 def delete_source(db: Session, source: Source, actor: User | None) -> DeleteReport:
     """Permanently remove the source's content and leave a tombstone. Doesn't commit, and
-    doesn't touch S3: call purge_uploads() after the commit."""
+    doesn't touch S3: call purge_uploads() after the commit. Jobs are kept (closed), because they
+    record which uploaded files are this database's to purge."""
     # Dropping a table waits for every query reading it. Wait a few seconds at most, then give
     # up (SourceBusyError) rather than queue every later reader behind a stuck delete.
     db.execute(text(f"SET LOCAL lock_timeout = '{LOCK_TIMEOUT}'"))
@@ -220,28 +220,40 @@ def delete_source(db: Session, source: Source, actor: User | None) -> DeleteRepo
 # ----------------------------------------------------------------------------- uploaded files
 
 
-def _upload_prefix(slug: str) -> str:
-    return f"uploads/{slug}/"  # where jobs.submit_upload stores a source's files
+def _own_upload_prefixes(db: Session, slug: str) -> list[tuple[str, str]]:
+    """(bucket, prefix) of every upload this database made for the source. Each upload's files
+    sit under its own job id (uploads/<slug>/<job id>/), recorded in the job's payload."""
+    rows = db.execute(
+        select(Job.id, Job.payload)
+        .join(Source, Source.id == Job.source_id)
+        .where(Source.slug == slug)
+    ).all()
+    return [(payload["bucket"], f"uploads/{slug}/{job_id}/") for job_id, payload in rows]
 
 
-def purge_uploads(slug: str) -> int:
-    """Delete every uploaded file of a source from S3. Idempotent. Returns how many."""
-    s3, bucket = get_client("s3"), get_settings().upload_bucket
-    removed = 0
+def purge_uploads(db: Session, slug: str) -> int:
+    """Delete the source's uploaded files from S3: only those this database's own jobs stored.
+    Idempotent. Returns how many were removed.
+
+    Not everything under uploads/<slug>/: another environment sharing the bucket (two local
+    databases did) may hold files for a source of the same name, and deleting here must not
+    remove them. Found by the M9d restore drill."""
+    s3, removed = get_client("s3"), 0
     paginator = s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=bucket, Prefix=_upload_prefix(slug)):
-        keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
-        if keys:
-            s3.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
-            removed += len(keys)
+    for bucket, prefix in _own_upload_prefixes(db, slug):
+        for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
+            keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if keys:
+                s3.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
+                removed += len(keys)
     return removed
 
 
-def try_purge_uploads(slug: str) -> int | None:
+def try_purge_uploads(db: Session, slug: str) -> int | None:
     """purge_uploads, but a failure is logged rather than raised: the delete is already
     committed, and the sweeper will finish the job."""
     try:
-        return purge_uploads(slug)
+        return purge_uploads(db, slug)
     except Exception as e:  # any AWS/network error
         log.warning("purge_failed", source=slug, error=type(e).__name__)
         return None
@@ -250,7 +262,7 @@ def try_purge_uploads(slug: str) -> int | None:
 def purge_deleted_uploads(db: Session) -> int:
     """Sweeper step: remove any files still stored for deleted sources."""
     slugs = db.scalars(select(Source.slug).where(Source.status == SourceStatus.DELETED)).all()
-    removed = sum(purge_uploads(slug) for slug in slugs)
+    removed = sum(purge_uploads(db, slug) for slug in slugs)
     if removed:
         log.info("purged_deleted_uploads", files=removed)
     return removed

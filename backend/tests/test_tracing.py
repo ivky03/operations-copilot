@@ -81,7 +81,8 @@ def test_spans_never_carry_the_question_rows_or_answer(db, olivia, spans):  # no
          for s in spans.get_finished_spans()],
         default=str,
     )  # fmt: skip
-    for private in ("Ireland", "-509", "509.0", "net sales in March"):
+    # Not plain "509": spans carry random ids, which can contain any digits.
+    for private in ("Ireland", "-509.0", "509.00", "net sales in March"):
         assert private not in dumped
 
 

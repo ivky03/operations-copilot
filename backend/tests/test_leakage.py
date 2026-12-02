@@ -43,6 +43,7 @@ from app.models import (
     Base,
     Conversation,
     Group,
+    Job,
     Notification,
     Source,
     SourceKind,
@@ -302,11 +303,18 @@ def storage_traces(db) -> dict[str, int]:
         )
         if n:
             found[table] = n
-    listed = get_client("s3").list_objects_v2(
-        Bucket=get_settings().upload_bucket, Prefix=f"uploads/{DATASET}/"
+    # This world's own uploads (one folder per job). The bucket may also hold earlier test
+    # runs' files for the same name; they aren't this database's to delete.
+    own = db.scalars(select(Job.id).join(Source).where(Source.slug == DATASET)).all()
+    assert own, "the scenario uploaded nothing, so this check would prove nothing"
+    stored = sum(
+        get_client("s3")
+        .list_objects_v2(Bucket=get_settings().upload_bucket, Prefix=f"uploads/{DATASET}/{j}/")
+        .get("KeyCount", 0)
+        for j in own
     )
-    if listed.get("KeyCount"):
-        found["s3"] = listed["KeyCount"]
+    if stored:
+        found["s3"] = stored
     # Rows that hold no canary text themselves but point at the deleted sources.
     erased = select(AnswerRun.id).where(AnswerRun.redacted_reason.is_not(None))
     gone = select(Source.id).where(Source.slug.in_([DATASET, DOCUMENT]))
