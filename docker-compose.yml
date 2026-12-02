@@ -36,6 +36,27 @@ services:
     volumes:
       - flocidata:/var/lib/floci
 
+  phoenix:
+    # Trace viewer (Arize Phoenix), optional: docker compose --profile tracing up -d phoenix
+    # Then set TRACING_ENDPOINT=http://localhost:6006/v1/traces and open http://localhost:6006.
+    # Pinned to a release more than two weeks old; the non-root image. Bump deliberately.
+    image: arizephoenix/phoenix:version-21.1.0-nonroot
+    profiles: ["tracing"]
+    environment:
+      # Traces survive restarts (in the volume below). The image runs as user 65532, so the
+      # volume is mounted on that user's home: Docker gives a new volume the owner of the
+      # folder it covers, and a folder the image lacks (e.g. /mnt/data) would be root's.
+      PHOENIX_WORKING_DIR: /home/nonroot/phoenix
+      # Phoenix 21 requires a login by default, and then refuses unauthenticated traces (401).
+      # Off here: it listens on this machine only, the data is synthetic, and spans carry no
+      # content. Anywhere shared, leave it on and give the app TRACING_API_KEY instead.
+      PHOENIX_ENABLE_AUTH: "false"
+    ports:
+      - "127.0.0.1:${PHOENIX_HOST_PORT:-6006}:6006"   # UI and OTLP/HTTP; loopback only
+    volumes:
+      - phoenixdata:/home/nonroot
+
 volumes:
   pgdata:
   flocidata:
+  phoenixdata:

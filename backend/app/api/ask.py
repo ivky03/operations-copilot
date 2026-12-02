@@ -15,6 +15,7 @@ The language-model clients are FastAPI dependencies so tests can replace them wi
 """
 
 import asyncio
+import contextvars
 import json
 import logging
 import uuid
@@ -246,7 +247,9 @@ async def ask_stream(
                 put(None)
 
     async def events():
-        loop.run_in_executor(None, work)
+        # Run in the current context, so the answer's trace nests under this request's span
+        # (a plain executor thread would start a separate, unconnected trace).
+        loop.run_in_executor(None, contextvars.copy_context().run, work)
         while (item := await queue.get()) is not None:
             yield _sse(*item)
 
