@@ -18,6 +18,7 @@ from app.query.compiler import compile_plan
 from app.query.executor import execute
 from app.query.plan import QueryPlan
 from app.security import hash_password
+from evals.golden import plan_from_oracle_spec
 
 pytestmark = pytest.mark.integration
 
@@ -132,33 +133,6 @@ def test_a_restricted_metric_can_not_be_queried_by_the_other_group(db, stage_b):
         run(db, users["finance"], metric="headcount")
     with pytest.raises(PlanError):
         run(db, users["operations"], metric="net_sales_target")
-
-
-def plan_from_oracle_spec(spec: dict) -> dict:
-    """The correct query plan for an answer-key entry (what a perfect planner would produce)."""
-    from datetime import date, timedelta
-
-    filters = dict(spec.get("filters", {}))
-    plan: dict = {"metric": spec["metric"], "dimensions": [], "filters": []}
-    for dim in spec.get("group_by", []):
-        if dim in {"month", "day"}:
-            plan["time_grain"] = dim
-        else:
-            plan["dimensions"].append(dim)
-    if months := filters.pop("month", None):
-        first, last = min(months), max(months)
-        y, m = map(int, last.split("-"))
-        plan["time_range"] = {"start": f"{first}-01", "end": f"{y + m // 12}-{m % 12 + 1:02d}-01"}
-    if days := filters.pop("day", None):
-        (day,) = days
-        end = date.fromisoformat(day) + timedelta(days=1)
-        plan["time_range"] = {"start": day, "end": end.isoformat()}
-    plan["filters"] = [{"dimension": d, "op": "in", "values": v} for d, v in filters.items()]
-    if spec.get("order_by_value"):
-        plan["order"] = "metric_desc"
-    if spec.get("limit"):
-        plan["limit"] = spec["limit"]
-    return plan
 
 
 def test_the_engine_agrees_with_the_answer_key_on_every_stage_b_question(db, stage_b):

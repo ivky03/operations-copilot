@@ -40,7 +40,7 @@ The language model **interprets** the question and **phrases** the answer. Code 
 ```mermaid
 flowchart LR
     Q[Question] --> A[Authorize<br/>user's readable<br/>source versions]
-    A --> T[Choose tables<br/>to describe<br/><i>all, or retrieved</i>]
+    A --> T[Choose tables<br/>to describe<br/><i>retrieved, k = 5</i>]
     T --> P[Plan<br/><i>LLM → typed query plan</i>]
     P --> V[Validate plan<br/>against catalog<br/>+ permissions]
     V --> S[Compile to SQL<br/>& execute]
@@ -102,6 +102,7 @@ Each capability is evaluated separately, and results are published in `evals/rep
 | Value grounding | Correct resolution of names and aliases, or a correct clarifying question |
 | Table choice (Stage B) | Look-alike tables reach the right one: net sales vs dashboard revenue, customer vs purchase orders, actuals vs targets |
 | Schema retrieval (Stage C) | Whether every table a question needs is among those shown to the model, at 4, 15, 30 and 50 tables, and how much smaller the description gets |
+| Scale experiment (Stage C) | Full against retrieved table descriptions with a real planner at 4, 15, 30 and 50 tables: correct results, prompt tokens, latency |
 | Document retrieval | Recall@k, MRR, citation support |
 | Combined answers & follow-ups | Both parts correct; context carried across turns |
 | Ambiguous / unanswerable | Clarifies or abstains instead of fabricating |
@@ -114,6 +115,7 @@ Deterministic tests (unit, integration, and mocked-model workflow tests) run in 
 cd backend
 uv run python -m evals.run_retrieval_eval   # seconds; deterministic
 DATABASE_URL=<a Stage C database> uv run python -m evals.run_schema_eval   # seconds; deterministic
+DATABASE_URL=<a Stage C database> uv run python -m evals.run_scale_eval --provider gemini   # ~30 min
 uv run python -m evals.run_answer_eval      # ~25 min on free tiers; results vary between runs
 uv run python -m evals.run_answer_eval --golden stage_a.heldout   # questions never used for tuning
 DATABASE_URL=<a Stage B database> uv run python -m evals.run_answer_eval --golden stage_b

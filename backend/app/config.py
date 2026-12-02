@@ -79,8 +79,10 @@ class Settings(BaseSettings):
 
     # Which tables the planner is shown (app/answer/schema_retrieval.py): "full" describes every
     # readable table; "retrieved" describes the `schema_top_k` most similar plus the tables they
-    # need. "full" stays the default until the M8c experiment measures both with real models.
-    schema_mode: Literal["full", "retrieved"] = "full"
+    # need. "retrieved" is the default since the M8c experiment: the same planning accuracy as
+    # "full" at every size, about a third of the prompt at 50 tables, and a full 50-table prompt
+    # (~12k tokens) exceeds Groq's free-tier limit of 8,000 tokens a minute, so it can't be sent.
+    schema_mode: Literal["full", "retrieved"] = "retrieved"
     schema_top_k: int = 5
 
     # Document embeddings run locally on the CPU (no API, no quota). The model (~64 MB) is

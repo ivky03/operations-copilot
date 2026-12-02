@@ -11,6 +11,7 @@ than no exam):
 
 import json
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -203,3 +204,28 @@ def load_golden(name: str = "stage_a") -> dict:
 
 def render_expected(expected: dict) -> str:
     return json.dumps(expected, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def plan_from_oracle_spec(spec: dict) -> dict:
+    """The correct query plan for an answer-key entry (what a perfect planner would produce)."""
+    filters = dict(spec.get("filters", {}))
+    plan: dict = {"metric": spec["metric"], "dimensions": [], "filters": []}
+    for dim in spec.get("group_by", []):
+        if dim in {"month", "day"}:
+            plan["time_grain"] = dim
+        else:
+            plan["dimensions"].append(dim)
+    if months := filters.pop("month", None):
+        first, last = min(months), max(months)
+        y, m = map(int, last.split("-"))
+        plan["time_range"] = {"start": f"{first}-01", "end": f"{y + m // 12}-{m % 12 + 1:02d}-01"}
+    if days := filters.pop("day", None):
+        (day,) = days
+        end = date.fromisoformat(day) + timedelta(days=1)
+        plan["time_range"] = {"start": day, "end": end.isoformat()}
+    plan["filters"] = [{"dimension": d, "op": "in", "values": v} for d, v in filters.items()]
+    if spec.get("order_by_value"):
+        plan["order"] = "metric_desc"
+    if spec.get("limit"):
+        plan["limit"] = spec["limit"]
+    return plan
