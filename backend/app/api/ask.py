@@ -56,6 +56,11 @@ class EvidenceOut(BaseModel):
     metric: str
     unit: str | None
     description: str
+    # Plain-English version of the query, and the metric's governed definition. Answers saved
+    # before these existed have neither; the panel then shows `description`.
+    summary: str = ""
+    definition: str = ""
+    sql_params: dict[str, str] = {}  # placeholder → value, e.g. {"p1": "'Germany'"}
     columns: list[str]
     rows: list[dict[str, str | float | int | None]]
     comparisons: list[dict[str, str | float | int | None]]

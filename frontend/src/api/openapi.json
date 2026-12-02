@@ -667,6 +667,11 @@
             "title": "Comparisons",
             "type": "array"
           },
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -721,6 +726,19 @@
           },
           "sql": {
             "title": "Sql",
+            "type": "string"
+          },
+          "sql_params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Sql Params",
+            "type": "object"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
             "type": "string"
           },
           "title": {
