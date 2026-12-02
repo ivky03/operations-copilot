@@ -17,6 +17,8 @@ import structlog
 from app.answer import cache
 from app.db import _session_factory
 from app.ingest import jobs, lifecycle
+from app.tracing import KIND, tracer
+from app.tracing import setup as setup_tracing
 
 log = structlog.get_logger()
 
@@ -36,7 +38,12 @@ class Worker:
         """Receive and process one batch. Returns the number of messages handled."""
         messages = jobs.receive(wait_seconds=wait_seconds)
         for message in messages:
-            with _session_factory()() as db:
+            with (
+                _session_factory()() as db,
+                tracer.start_as_current_span(
+                    "ingest job", attributes={KIND: "CHAIN"}, record_exception=False
+                ),
+            ):
                 jobs.handle_message(db, message)
         if time.monotonic() - self._last_sweep >= SWEEP_EVERY:
             self.safety_nets()
@@ -63,6 +70,7 @@ class Worker:
 
 
 def main() -> None:
+    setup_tracing("opscopilot-worker")  # no-op unless TRACING_ENDPOINT is set
     worker = Worker()
     signal.signal(signal.SIGTERM, worker.stop)
     signal.signal(signal.SIGINT, worker.stop)

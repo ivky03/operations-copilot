@@ -25,6 +25,7 @@ from datetime import UTC, datetime, timedelta
 
 import structlog
 import yaml
+from opentelemetry import trace
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
@@ -254,12 +255,17 @@ def handle_message(db: Session, message: dict) -> None:
         sqs.delete_message(QueueUrl=queues.main, ReceiptHandle=receipt)
         return
     job = claim(db, job_id)
+    span = trace.get_current_span()
+    span.set_attributes({"job.id": str(job_id), "job.claimed": job is not None})
     if job is None:
         # Finished already, held by another worker (whose own message covers it), or unknown.
         log.info("message_without_claim_deleted", job=str(job_id))
         sqs.delete_message(QueueUrl=queues.main, ReceiptHandle=receipt)
         return
-    if run(db, job):
+    span.set_attributes({"job.kind": job.kind, "job.attempt": job.attempts})
+    finished = run(db, job)
+    span.set_attributes({"job.status": str(job.status), "job.finished": finished})
+    if finished:
         sqs.delete_message(QueueUrl=queues.main, ReceiptHandle=receipt)
     else:
         # Try again after a backoff: the same message reappears when its visibility ends.

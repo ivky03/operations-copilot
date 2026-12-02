@@ -96,6 +96,13 @@ class Settings(BaseSettings):
     schema_mode: Literal["full", "retrieved"] = "retrieved"
     schema_top_k: int = 5
 
+    # Tracing (app/tracing.py): an OTLP/HTTP endpoint such as Phoenix's
+    # http://localhost:6006/v1/traces. Unset: tracing is off. Spans hold metadata only;
+    # record_content adds the question and answer, for local debugging with synthetic data.
+    tracing_endpoint: str | None = None
+    tracing_api_key: SecretStr | None = None  # sent as a Bearer token, for a collector with auth
+    tracing_record_content: bool = False
+
     # Document embeddings run locally on the CPU (no API, no quota). The model (~64 MB) is
     # downloaded once into the cache directory.
     embedding_model: str = "BAAI/bge-small-en-v1.5"
