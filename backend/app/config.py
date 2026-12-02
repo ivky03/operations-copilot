@@ -103,6 +103,10 @@ class Settings(BaseSettings):
     tracing_api_key: SecretStr | None = None  # sent as a Bearer token, for a collector with auth
     tracing_record_content: bool = False
 
+    # Backups (app/backup.py): run pg_dump/pg_restore in this container instead of from the
+    # PATH. Unset: the PATH if they're installed, else the local compose container.
+    backup_pg_container: str | None = None
+
     # Document embeddings run locally on the CPU (no API, no quota). The model (~64 MB) is
     # downloaded once into the cache directory.
     embedding_model: str = "BAAI/bge-small-en-v1.5"

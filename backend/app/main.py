@@ -15,12 +15,14 @@ from app.api import admin, ask, notifications, query, sources, steward
 from app.auth import router as auth_router
 from app.aws import check_aws
 from app.db import check_database
+from app.errors import register as register_error_handlers
 from app.tracing import setup as setup_tracing
 
 log = structlog.get_logger()
 
 app = FastAPI(title="Operations Copilot", version="0.1.0")
 setup_tracing("opscopilot-api")  # no-op unless TRACING_ENDPOINT is set
+register_error_handlers(app)  # a dependency down → 503 with a plain sentence (app/errors.py)
 app.include_router(auth_router)
 app.include_router(sources.router)
 app.include_router(admin.router)
