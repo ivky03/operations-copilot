@@ -270,7 +270,7 @@ def delete_source(
         ) from e
     db.commit()
     # Files are removed after the commit: if this fails, the worker's sweeper retries.
-    report.files_removed = lifecycle.try_purge_uploads(slug)
+    report.files_removed = lifecycle.try_purge_uploads(db, slug)
     return DeleteOut(**report.__dict__)
 
 

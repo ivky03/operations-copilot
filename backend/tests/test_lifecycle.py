@@ -265,10 +265,10 @@ def test_files_left_in_storage_by_a_failed_clean_up_are_removed_by_the_sweeper(
 ):
     db = setup
     as_user(client, STEWARD)
-    upload_stores(client)
+    ours = f"uploads/stores/{upload_stores(client)['id']}/"
     work()
 
-    def unreachable(slug):
+    def unreachable(db, slug):
         raise ConnectionError("storage is down")
 
     monkeypatch.setattr(lifecycle, "purge_uploads", unreachable)
@@ -277,9 +277,29 @@ def test_files_left_in_storage_by_a_failed_clean_up_are_removed_by_the_sweeper(
     monkeypatch.undo()
 
     s3, bucket = get_client("s3"), get_settings().upload_bucket
-    assert s3.list_objects_v2(Bucket=bucket, Prefix="uploads/stores/").get("KeyCount")
-    assert lifecycle.purge_deleted_uploads(db) >= 2
-    assert not s3.list_objects_v2(Bucket=bucket, Prefix="uploads/stores/").get("KeyCount")
+    assert s3.list_objects_v2(Bucket=bucket, Prefix=ours).get("KeyCount") == 2
+    assert lifecycle.purge_deleted_uploads(db) == 2
+    assert not s3.list_objects_v2(Bucket=bucket, Prefix=ours).get("KeyCount")
+
+
+def test_delete_removes_only_this_databases_uploads(client, setup):
+    """Another environment sharing the bucket has an upload for a source of the same name. Its
+    file must survive our delete (the M9d drill found it didn't)."""
+    db = setup
+    as_user(client, STEWARD)
+    ours = f"uploads/stores/{upload_stores(client)['id']}/"
+    work()
+    s3, bucket = get_client("s3"), get_settings().upload_bucket
+    theirs = "uploads/stores/00000000-0000-4000-8000-000000000000/data"  # no job here knows it
+    s3.put_object(Bucket=bucket, Key=theirs, Body=b"another environment's file")
+    try:
+        as_user(client, ADMIN)
+        assert delete(client, "stores").json()["files_removed"] == 2  # our manifest and CSV
+        assert not s3.list_objects_v2(Bucket=bucket, Prefix=ours).get("KeyCount")
+        assert lifecycle.purge_deleted_uploads(db) == 0  # the sweeper leaves theirs alone too
+        assert s3.get_object(Bucket=bucket, Key=theirs)["Body"].read().startswith(b"another")
+    finally:
+        s3.delete_object(Bucket=bucket, Key=theirs)
 
 
 def test_only_the_turns_that_used_a_deleted_source_are_erased(client, setup):
