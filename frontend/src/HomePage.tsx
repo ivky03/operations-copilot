@@ -9,25 +9,29 @@ import {
 } from "./api/client";
 import { Chat } from "./Chat";
 import { AdminSourcesPage } from "./AdminSourcesPage";
+import { MetricsPage } from "./MetricsPage";
 import { NotificationBell } from "./Notifications";
 import { StewardPage } from "./StewardPage";
 
-/** The second page each role gets besides Ask (the server enforces who may use it). */
-const ROLE_PAGE: Record<string, { hash: string; label: string } | undefined> = {
-  steward: { hash: "#/manage", label: "Manage sources" },
-  admin: { hash: "#/admin", label: "Sources" },
+/** The pages each role gets besides Ask (the server enforces who may use them). */
+const ROLE_PAGES: Record<string, { hash: string; label: string }[]> = {
+  steward: [{ hash: "#/manage", label: "Manage sources" }],
+  admin: [
+    { hash: "#/admin", label: "Sources" },
+    { hash: "#/metrics", label: "Metrics" },
+  ],
 };
 
-/** The page lives in the URL hash (#/manage), so a refresh or a bookmark keeps it. */
-function useView(hash: string | undefined): [boolean, (other: boolean) => void] {
-  const read = () => !!hash && window.location.hash === hash;
-  const [onOther, setOnOther] = useState(read);
+/** The page lives in the URL hash (#/manage), so a refresh or a bookmark keeps it. "" is Ask. */
+function useView(hashes: string[]): [string, (hash: string) => void] {
+  const read = () => (hashes.includes(window.location.hash) ? window.location.hash : "");
+  const [view, setView] = useState(read);
   useEffect(() => {
-    const onHash = () => setOnOther(read());
+    const onHash = () => setView(read());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   });
-  return [onOther, (other) => (window.location.hash = other && hash ? hash : "")];
+  return [view, (hash) => (window.location.hash = hash)];
 }
 
 type Props = { session: Session; onSignOut: () => void; onSessionExpired: () => void };
@@ -91,8 +95,8 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
   const [sources, setSources] = useState<SourceItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { user } = session;
-  const rolePage = ROLE_PAGE[user.role];
-  const [onRolePage, go] = useView(rolePage?.hash);
+  const rolePages = ROLE_PAGES[user.role] ?? [];
+  const [view, go] = useView(rolePages.map((p) => p.hash));
 
   useEffect(() => {
     listSources()
@@ -120,14 +124,18 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
     <>
       <header className="topbar">
         <span className="brand">Operations Copilot</span>
-        {rolePage && (
+        {rolePages.length > 0 && (
           <nav className="views" aria-label="Pages">
-            <button className={onRolePage ? "" : "current"} aria-current={!onRolePage} onClick={() => go(false)}>
-              Ask
-            </button>
-            <button className={onRolePage ? "current" : ""} aria-current={onRolePage} onClick={() => go(true)}>
-              {rolePage.label}
-            </button>
+            {[{ hash: "", label: "Ask" }, ...rolePages].map((p) => (
+              <button
+                key={p.hash}
+                className={view === p.hash ? "current" : ""}
+                aria-current={view === p.hash}
+                onClick={() => go(p.hash)}
+              >
+                {p.label}
+              </button>
+            ))}
           </nav>
         )}
         <div className="user">
@@ -141,10 +149,12 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
         </div>
       </header>
 
-      {onRolePage && user.role === "steward" ? (
+      {view === "#/manage" && user.role === "steward" ? (
         <StewardPage onSessionExpired={onSessionExpired} />
-      ) : onRolePage && user.role === "admin" ? (
+      ) : view === "#/admin" && user.role === "admin" ? (
         <AdminSourcesPage onSessionExpired={onSessionExpired} />
+      ) : view === "#/metrics" && user.role === "admin" ? (
+        <MetricsPage onSessionExpired={onSessionExpired} />
       ) : (
         <main className="page">
           <h1>Welcome, {user.display_name.split(" ")[0]}</h1>
