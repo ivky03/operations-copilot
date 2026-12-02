@@ -33,7 +33,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import AnswerRun, AskAdmission, LlmCall, User
+from app.models import AnswerRun, AskAdmission, LlmCall, UsageRefusal, User
 
 WINDOW = timedelta(minutes=1)
 
@@ -96,6 +96,13 @@ def _in_words(seconds: int) -> str:
     return "about " + _count(round(seconds / 3600), "hour")
 
 
+def _refused(db: Session, limit: str, now: datetime) -> None:
+    """Release the lock and count the refusal (for the metrics page)."""
+    db.rollback()
+    db.add(UsageRefusal(limit_name=limit, at=now))
+    db.commit()
+
+
 def admit(db: Session, user: User, now: datetime | None = None) -> None:
     """Let the question in (recording that it was) or raise UsageLimitExceeded.
 
@@ -116,7 +123,7 @@ def admit(db: Session, user: User, now: datetime | None = None) -> None:
             )
         )
         wait = max(1, math.ceil((oldest + WINDOW - now).total_seconds()))
-        db.rollback()
+        _refused(db, "rate", now)
         raise UsageLimitExceeded(
             "rate",
             f"You've asked {_count(s.ask_limit_per_minute, 'question')} in the last minute, "
@@ -129,7 +136,7 @@ def admit(db: Session, user: User, now: datetime | None = None) -> None:
     ):
         if budget and spent >= budget:
             wait = _until_midnight(now)
-            db.rollback()
+            _refused(db, limit, now)
             raise UsageLimitExceeded(
                 limit,
                 f"{who} reached today's usage limit for answering questions"
