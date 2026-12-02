@@ -23,7 +23,18 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
         <span className="evidence-id">{evidence.id}</span> {evidence.title}
         {evidence.unit && <span className="muted"> ({evidence.unit})</span>}
       </h3>
-      <p className="muted small">{evidence.description}</p>
+      {/* What the query did, in words: a wrong filter or date range is easier to spot here than
+          in SQL. Answers saved before this existed have only the compact description. */}
+      <div className="calculated">
+        <p>
+          <strong>What was calculated:</strong> {evidence.summary || evidence.description}
+        </p>
+        {evidence.definition && (
+          <p className="muted small">
+            {evidence.title} is defined as: {evidence.definition}
+          </p>
+        )}
+      </div>
       {evidence.rows.length === 0 ? (
         <p className="muted">No matching data.</p>
       ) : (
@@ -61,8 +72,18 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
         ))}
       </p>
       <details>
-        <summary>Show SQL</summary>
+        <summary>Show the SQL that ran</summary>
         <pre className="sql">{evidence.sql}</pre>
+        {Object.keys(evidence.sql_params ?? {}).length > 0 && (
+          <p className="small sql-params">
+            Values sent with it:{" "}
+            {Object.entries(evidence.sql_params ?? {}).map(([name, value]) => (
+              <code key={name}>
+                :{name} = {value}
+              </code>
+            ))}
+          </p>
+        )}
       </details>
     </section>
   );

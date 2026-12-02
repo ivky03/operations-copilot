@@ -345,3 +345,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .meter-fill { height: 100%; background: var(--accent); }
 .meter-fill.warn { background: #c2410c; }
 .bar { display: inline-block; height: 0.6rem; background: var(--accent); border-radius: 3px; vertical-align: middle; min-width: 2px; }
+
+/* Evidence: the query in plain English, above the table */
+.calculated { border-left: 3px solid var(--accent); padding: 0.1rem 0 0.1rem 0.7rem; margin: 0.4rem 0 0.6rem; }
+.calculated p { margin: 0.2rem 0; }
+.sql-params code { display: inline-block; margin: 0.15rem 0.6rem 0.15rem 0; }

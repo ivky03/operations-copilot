@@ -128,8 +128,13 @@ def test_asking_a_question_shows_a_verified_answer_with_evidence(live_app, page)
         evidence = page.locator(".evidence").first
         assert "Net sales" in evidence.inner_text()
         assert "transactions v1" in evidence.inner_text()
-        evidence.get_by_text("Show SQL").click()
+        # The query in words, next to the SQL, so a wrong filter or date is easy to spot.
+        calculated = evidence.locator(".calculated").inner_text()
+        assert "What was calculated:" in calculated and "“Ireland”" in calculated
+        assert "in March 2026" in calculated
+        evidence.get_by_text("Show the SQL that ran").click()
         assert "WITH c0 AS" in evidence.locator("pre.sql").inner_text()
+        assert "'Ireland'" in evidence.locator(".sql-params").inner_text()  # the filter value
     finally:
         app.dependency_overrides.clear()
 
