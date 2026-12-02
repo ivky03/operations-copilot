@@ -101,6 +101,7 @@ def plan_question(
     calls: list[CallRecord],
     documents: list[str] | None = None,
     history: str = "",
+    deadline: float | None = None,
 ) -> AnswerPlan:
     data_range = (
         f"The data covers {context.data_start} to {context.data_end}. "
@@ -123,4 +124,4 @@ def plan_question(
             + question,
         },
     ]
-    return llm.complete_json("plan", messages, AnswerPlan, calls)
+    return llm.complete_json("plan", messages, AnswerPlan, calls, deadline)

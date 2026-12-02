@@ -11,6 +11,10 @@
       → verify numbers and citations; if still failing, show the evidence as-is
       → save the full trace (answer_runs, llm_calls)
 
+All model calls of one answer share a deadline (`answer_deadline_seconds`), so retries and
+rate-limit waits can't stretch an answer indefinitely. Usage limits are checked before this
+module is reached (app/usage.py).
+
 At most 4 model calls per question, so latency and cost are bounded and every step is testable.
 With `use_cache`, a first question whose answer is already known for exactly the same readable
 source versions is answered from the cache (app/answer/cache.py) with no model calls at all.
@@ -170,16 +174,17 @@ def _plan_with_retry(
     calls: list[CallRecord],
     history: str = "",
     only: set[str] | None = None,
+    deadline: float | None = None,
 ) -> AnswerPlan:
     context = build_context(db, catalog, only)
     documents = document_titles(db, user)
-    plan = plan_question(llm, question, context, calls, documents, history)
+    plan = plan_question(llm, question, context, calls, documents, history, deadline)
     for query in plan.queries:
         try:
             compile_plan(query, catalog)  # dry run: are all names in the catalog?
         except PlanError as e:
             retry_q = f"{question}\n\n(Your previous plan was invalid: {e} Use only listed names.)"
-            return plan_question(llm, retry_q, context, calls, documents, history)
+            return plan_question(llm, retry_q, context, calls, documents, history, deadline)
     return plan
 
 
@@ -265,6 +270,7 @@ def answer_question(
             on_event(event, data)
 
     start = time.monotonic()
+    deadline = start + get_settings().answer_deadline_seconds  # for all model calls together
     run_id = uuid.uuid4()
     calls: list[CallRecord] = []
     notes: list[str] = []
@@ -289,7 +295,9 @@ def answer_question(
         # A follow-up ("and April?") names no tables: retrieve for the previous turn too.
         retrieve_for = [question] + ([turns[-1].standalone] if turns else [])
         shown, schema = _choose_schema(db, catalog, retrieve_for)
-        plan = _plan_with_retry(planner, db, user, catalog, question, calls, history, shown)
+        plan = _plan_with_retry(
+            planner, db, user, catalog, question, calls, history, shown, deadline
+        )
         if history and plan.standalone_question:
             standalone = plan.standalone_question  # "And April?" → "Net sales by country, April"
         emit(
@@ -325,7 +333,9 @@ def answer_question(
             raise _Stop("unanswerable", NOT_IN_DOCUMENTS)
 
         emit("step", step="writing")
-        draft = write_answer(writer, standalone, evidence, notes, calls, passages=passages)
+        draft = write_answer(
+            writer, standalone, evidence, notes, calls, passages=passages, deadline=deadline
+        )
         if not draft.answerable and not evidence:
             # The writer read the passages and found nothing relevant. Say so in our own words
             # rather than showing model text that can't be checked against a citation.
@@ -341,7 +351,7 @@ def answer_question(
             emit("step", step="rewriting")  # the problems themselves stay in the trace
             text = normalise_citations(
                 write_answer(
-                    writer, standalone, evidence, notes, calls, check.feedback(), passages
+                    writer, standalone, evidence, notes, calls, check.feedback(), passages, deadline
                 ).answer
             )
             check = verify(text, evidence, asked, passages)

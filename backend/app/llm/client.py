@@ -6,6 +6,11 @@
   get up to two retries, waiting as long as the provider says (Retry-After or the token-reset
   header), capped at MAX_RATE_LIMIT_WAIT seconds; but if the wait is longer than
   FAILOVER_INSTEAD_OF_WAITING and another provider exists, we switch to it straight away.
+- If every provider fails but one only asked us to wait (a 429 we skipped to switch), we wait
+  that out and try it once more, instead of giving up while it would have answered.
+- An optional deadline (time.monotonic() value) bounds everything: each call's timeout is cut
+  to the time left, and a wait that wouldn't finish in time is skipped (next provider) or, if
+  none is left, the call fails with DeadlineExceededError.
 - Replies must be JSON matching a Pydantic model. If one doesn't, the model is asked once more
   with the validation error ("repair"); a second failure raises LLMOutputError.
 - Every attempt is recorded as a CallRecord (provider, model, tokens, latency, outcome) for
@@ -36,6 +41,10 @@ T = TypeVar("T", bound=BaseModel)
 
 class LLMUnavailableError(RuntimeError):
     """No provider could answer (all failed or none configured)."""
+
+
+class DeadlineExceededError(LLMUnavailableError):
+    """The time allowed for the whole answer ran out before a provider replied."""
 
 
 class LLMOutputError(RuntimeError):
@@ -148,26 +157,51 @@ class LLMClient:
         self.retry_delay = retry_delay
 
     def complete_json(
-        self, purpose: str, messages: list[dict], schema: type[T], calls: list[CallRecord]
+        self,
+        purpose: str,
+        messages: list[dict],
+        schema: type[T],
+        calls: list[CallRecord],
+        deadline: float | None = None,
     ) -> T:
         """Return the reply parsed as `schema`. Appends a CallRecord per attempt to `calls`."""
         if not self.providers:
             raise LLMUnavailableError("No language model provider is configured.")
         last_error: Exception | None = None
+        skipped: tuple[Provider, float] | None = None  # rate-limited, left for the next provider
         for i, provider in enumerate(self.providers):
             has_next = i + 1 < len(self.providers)
             try:
-                return self._with_repair(provider, purpose, messages, schema, calls, has_next)
-            except LLMOutputError:
-                raise  # the provider answered; switching providers won't fix our prompt
+                return self._with_repair(
+                    provider, purpose, messages, schema, calls, has_next, deadline
+                )
+            except (LLMOutputError, DeadlineExceededError):
+                raise  # the provider answered (our prompt is the problem), or time is up
             except Exception as e:  # provider failed after retry: try the next one
+                last_error = e
+                wait = _rate_limit_wait(e)
+                if skipped is None and has_next and wait and wait > FAILOVER_INSTEAD_OF_WAITING:
+                    skipped = (provider, wait)
+        if skipped and _fits(skipped[1] + self.retry_delay, deadline):
+            # Every provider failed, but one only asked us to wait: better late than never.
+            provider, wait = skipped
+            time.sleep(wait + self.retry_delay)
+            try:
+                return self._with_repair(
+                    provider, purpose, messages, schema, calls, False, deadline
+                )
+            except (LLMOutputError, DeadlineExceededError):
+                raise
+            except Exception as e:
                 last_error = e
         raise LLMUnavailableError(
             f"The language model service is unavailable ({_describe(last_error)})."
         ) from last_error
 
-    def _with_repair(self, provider, purpose, messages, schema, calls, has_next=False):
-        text = self._call(provider, purpose, messages, calls, has_next)
+    def _with_repair(
+        self, provider, purpose, messages, schema, calls, has_next=False, deadline=None
+    ):
+        text = self._call(provider, purpose, messages, calls, has_next, deadline)
         try:
             return schema.model_validate_json(_extract_json(text))
         except (ValidationError, ValueError) as first:
@@ -181,7 +215,7 @@ class LLMClient:
                     f"{_short(first)}. Reply again with only the corrected JSON object.",
                 },
             ]
-            text = self._call(provider, f"{purpose}_repair", repair, calls, has_next)
+            text = self._call(provider, f"{purpose}_repair", repair, calls, has_next, deadline)
             try:
                 return schema.model_validate_json(_extract_json(text))
             except (ValidationError, ValueError) as second:
@@ -189,13 +223,23 @@ class LLMClient:
                 raise LLMOutputError(f"Model reply was not valid: {_short(second)}") from second
 
     def _call(
-        self, provider: Provider, purpose: str, messages: list[dict], calls, has_next=False
+        self,
+        provider: Provider,
+        purpose: str,
+        messages: list[dict],
+        calls,
+        has_next=False,
+        deadline: float | None = None,
     ) -> str:
         transient_retries, rate_limit_retries = 1, 2
         while True:
+            left = _time_left(deadline)
+            if left is not None and left <= 0:
+                raise DeadlineExceededError("The answer took too long to prepare.")
             start = time.monotonic()
             try:
-                completion = provider.complete(messages, self.timeout)
+                timeout = self.timeout if left is None else min(self.timeout, left)
+                completion = provider.complete(messages, timeout)
             except Exception as e:
                 calls.append(
                     CallRecord(
@@ -210,6 +254,9 @@ class LLMClient:
                 wait = _rate_limit_wait(e)
                 if wait is not None and wait > FAILOVER_INSTEAD_OF_WAITING and has_next:
                     raise  # another provider can answer now; don't sit idle
+                pause = wait if wait is not None else self.retry_delay
+                if not _fits(pause + self.retry_delay, deadline):
+                    raise  # no time to wait: the next provider, or give up
                 if wait is not None and rate_limit_retries > 0:
                     rate_limit_retries -= 1
                     time.sleep(wait + self.retry_delay)
@@ -231,6 +278,16 @@ class LLMClient:
                 )
             )
             return completion.text
+
+
+def _time_left(deadline: float | None) -> float | None:
+    return None if deadline is None else deadline - time.monotonic()
+
+
+def _fits(seconds: float, deadline: float | None) -> bool:
+    """Would waiting `seconds` still leave time to make a call before the deadline?"""
+    left = _time_left(deadline)
+    return left is None or seconds < left - 1.0
 
 
 def _extract_json(text: str) -> str:
