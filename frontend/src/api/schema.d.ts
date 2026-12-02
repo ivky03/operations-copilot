@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Metrics
+         * @description Answers, latency, model calls, tokens, cost, usage refusals and jobs over the last days.
+         */
+        get: operations["metrics_api_admin_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/sources": {
         parameters: {
             query?: never;
@@ -641,6 +661,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AnswerMetrics */
+        AnswerMetrics: {
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Cache Hit Rate */
+            cache_hit_rate: number | null;
+            /** Cached */
+            cached: number;
+            /** Refused */
+            refused: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
+        };
         /** AskRequest */
         AskRequest: {
             /** Conversation Id */
@@ -779,6 +816,19 @@ export interface components {
              */
             updated_at: string;
         };
+        /** CostMetrics */
+        CostMetrics: {
+            /** Actual */
+            actual: number;
+            /** List Price Per Answer */
+            list_price_per_answer: number | null;
+            /** List Price Total */
+            list_price_total: number;
+            /** Prices As Of */
+            prices_as_of: string;
+            /** Unpriced Calls */
+            unpriced_calls: number;
+        };
         /** CreateUser */
         CreateUser: {
             /** Display Name */
@@ -794,6 +844,17 @@ export interface components {
             password: string;
             /** @default employee */
             role: components["schemas"]["Role"];
+        };
+        /** DayMetrics */
+        DayMetrics: {
+            /** Answers */
+            answers: number;
+            /** Day */
+            day: string;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Tokens */
+            tokens: number;
         };
         /** DeleteOut */
         DeleteOut: {
@@ -890,6 +951,15 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JobMetrics */
+        JobMetrics: {
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Stuck */
+            stuck: number;
+        };
         /** JobOut */
         JobOut: {
             /** Attempts */
@@ -929,6 +999,15 @@ export interface components {
             /** Version */
             version: number | null;
         };
+        /** LatencyOut */
+        LatencyOut: {
+            /** Count */
+            count: number;
+            /** P50 */
+            p50: number | null;
+            /** P95 */
+            p95: number | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -940,6 +1019,46 @@ export interface components {
         MarkRead: {
             /** Ids */
             ids?: string[] | null;
+        };
+        /** Metrics */
+        Metrics: {
+            answers: components["schemas"]["AnswerMetrics"];
+            cost_usd: components["schemas"]["CostMetrics"];
+            /** Daily */
+            daily: components["schemas"]["DayMetrics"][];
+            /** Days */
+            days: number;
+            jobs: components["schemas"]["JobMetrics"];
+            /** Latency Ms */
+            latency_ms: {
+                [key: string]: components["schemas"]["LatencyOut"];
+            };
+            models: components["schemas"]["ModelMetrics"];
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            tokens: components["schemas"]["TokenMetrics"];
+        };
+        /** ModelMetrics */
+        ModelMetrics: {
+            /** Answers Using Backup */
+            answers_using_backup: number;
+            /** Answers With Calls */
+            answers_with_calls: number;
+            /** Backup Rate */
+            backup_rate: number | null;
+            /** Calls By Provider */
+            calls_by_provider: {
+                [key: string]: components["schemas"]["ProviderCalls"];
+            };
+            /** Errors */
+            errors: {
+                [key: string]: number;
+            };
+            /** Primary */
+            primary: string;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -986,6 +1105,13 @@ export interface components {
             source: string;
             /** Version */
             version: number;
+        };
+        /** ProviderCalls */
+        ProviderCalls: {
+            /** Failed */
+            failed: number;
+            /** Ok */
+            ok: number;
         };
         /** QueryOut */
         QueryOut: {
@@ -1140,6 +1266,19 @@ export interface components {
              */
             start: string;
         };
+        /** TokenMetrics */
+        TokenMetrics: {
+            /** Org Daily Budget */
+            org_daily_budget: number;
+            /** Per Answer P50 */
+            per_answer_p50: number | null;
+            /** Per Answer P95 */
+            per_answer_p95: number | null;
+            /** Today */
+            today: number;
+            /** Total */
+            total: number;
+        };
         /** UserOut */
         UserOut: {
             /** Display Name */
@@ -1251,6 +1390,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupOut"][];
+                };
+            };
+        };
+    };
+    metrics_api_admin_metrics_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Metrics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

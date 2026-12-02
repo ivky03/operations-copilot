@@ -221,6 +221,8 @@ export type Group = components["schemas"]["GroupOut"];
 export type RegisterSource = components["schemas"]["RegisterSource"];
 
 export const adminSources = () => request<AdminSource[]>("GET", "/api/admin/sources");
+export type Metrics = components["schemas"]["Metrics"];
+export const adminMetrics = (days: number) => request<Metrics>("GET", `/api/admin/metrics?days=${days}`);
 export const adminGroups = () => request<Group[]>("GET", "/api/admin/groups");
 export const registerSource = (body: RegisterSource) => request<AdminSource>("POST", "/api/admin/sources", body);
 

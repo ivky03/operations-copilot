@@ -108,6 +108,11 @@ td:nth-child(2), th:nth-child(2), td:nth-child(3) { white-space: nowrap; }
 @media (max-width: 520px) {
   .user > span { display: none; }
   td:nth-child(3), th:nth-child(3) { display: none; }
+  .metrics td:nth-child(3), .metrics th:nth-child(3) { display: table-cell; } /* every column counts */
+  .metrics th { white-space: normal; letter-spacing: 0; }
+  /* Brand and account on the first row, the page buttons on their own row below. */
+  .topbar { flex-wrap: wrap; row-gap: 0.5rem; }
+  .views { order: 3; width: 100%; margin-left: 0; }
 }
 
 /* Ask panel */
@@ -324,3 +329,19 @@ tr.deleted td { color: var(--muted); }
 .bell-list li { padding: 0.5rem 0 0.5rem 0.6rem; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
 .bell-list li.is-unread { border-left-color: var(--accent); }
 button.follow { color: var(--accent); border-color: var(--accent); }
+
+/* Metrics page (admin) */
+.window-picker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1rem; }
+.window-picker button { margin: 0; padding: 0.35rem 0.8rem; }
+.tiles { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 1rem; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem; }
+.tile-label { color: var(--muted); font-size: 0.85rem; }
+.tile-value { font-size: 1.6rem; font-weight: 700; margin: 0.2rem 0; font-variant-numeric: tabular-nums; }
+.tile-note { color: var(--muted); font-size: 0.8rem; }
+.metric-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.metric-grid .card { margin: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.meter { height: 0.75rem; background: var(--border); border-radius: 999px; overflow: hidden; }
+.meter-fill { height: 100%; background: var(--accent); }
+.meter-fill.warn { background: #c2410c; }
+.bar { display: inline-block; height: 0.6rem; background: var(--accent); border-radius: 3px; vertical-align: middle; min-width: 2px; }

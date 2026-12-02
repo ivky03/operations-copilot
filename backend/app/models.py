@@ -452,6 +452,18 @@ class AskAdmission(Base):
     at: Mapped[datetime] = _created_at()
 
 
+class UsageRefusal(Base):
+    """A question refused by a usage limit (app/usage.py), counted on the metrics page so an
+    administrator can see whether the limits bite. Deliberately not linked to the person."""
+
+    __tablename__ = "usage_refusals"
+    __table_args__ = (Index("ix_usage_refusals_at", "at"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    at: Mapped[datetime] = _created_at()
+    limit_name: Mapped[str] = mapped_column(String(30), nullable=False)
+
+
 class Job(Base):
     """One uploaded file set being processed in the background.
 
