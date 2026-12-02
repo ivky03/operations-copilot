@@ -262,7 +262,8 @@ def test_turn_using_a_revoked_source_is_redacted_when_reopened(client, api, db):
     db.query(SourceGrant).filter(SourceGrant.source_id == returns.id).delete()
     db.commit()
     turn0 = client.get(f"/api/conversations/{cid}").json()["turns"][0]
-    assert (
-        turn0["status"] == "redacted" and turn0["evidence"] == [] and "509" not in json.dumps(turn0)
-    )
+    # Random ids can contain any digits ("fc615092" holds "509"), so leave them out of the check.
+    content = {k: v for k, v in turn0.items() if k not in ("run_id", "conversation_id")}
+    assert turn0["status"] == "redacted" and turn0["evidence"] == []
+    assert "509" not in json.dumps(content)
     assert turn0["question"] == "Ireland net sales March 2026?"  # the user's own words stay
