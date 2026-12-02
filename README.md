@@ -171,6 +171,8 @@ Employees can **follow** a source. When a new version is published, followers wh
 
 The leakage suite (`backend/tests/test_leakage.py`) plants words found nowhere else in a dataset and a document. It then hides them in four ways: never granted, access revoked, archived, deleted. For each, it probes everything an employee and a steward can reach for those words: listings, the steward console, the model's prompts, search, value matching, answers, saved conversations, cached answers and notifications. After a delete, it also checks every database table and the file store. Each scenario first confirms that the probes find the words while access is granted.
 
+What happens when each part fails is in [docs/reliability.md](docs/reliability.md): the database, file storage, the queue, the worker, the models, the trace collector. Each row names the test or drill that shows it. With the database down, people get a `503` with a plain sentence, and the app recovers by itself when Postgres comes back (1.3 s after a restart, measured). `python -m app.backup` creates, restores and **verifies** backups (database plus uploaded files) against a fingerprint of every table and file. The Stage C database restores identically in under 2 seconds.
+
 `GET /health` returns `200` when the API can reach PostgreSQL and the S3/SQS emulator, and `503` with per-dependency status otherwise. The application refuses to start if it's configured to target real AWS without an explicit `ALLOW_REAL_AWS=true`.
 
 ## Repository layout
