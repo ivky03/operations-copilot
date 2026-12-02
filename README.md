@@ -147,6 +147,14 @@ cd backend && uv run python -m app.worker
 cd frontend && nvm use && npm ci && npm run dev  # web app on http://localhost:5173
 ```
 
+To see each answer as a timeline (optional):
+
+```bash
+docker compose --profile tracing up -d phoenix   # trace viewer on http://localhost:6006
+# then start the API (and worker) with:
+TRACING_ENDPOINT=http://localhost:6006/v1/traces uv run uvicorn app.main:app --port 8010
+```
+
 Stewards upload new versions under **Manage sources**. The API stores the files in S3 and records a job, and the worker validates and loads them in the background. The new version stays invisible to answers until the steward reviews it and presses **Publish**. A duplicated message, a worker crash mid-job and a lost send are each covered by a test. `data/reference/sample_uploads/` has files to try it with.
 
 A steward can **archive** a source: it disappears from every answer, search and saved conversation, for everyone, until it is restored. An administrator can **delete** a source permanently by typing its name to confirm. This removes every version's table, index entries, passages and uploaded files, and erases the content of saved answers that used it. A tombstone keeps the name, so a late background job can't recreate the source and the name can't be reused.
@@ -156,6 +164,8 @@ Answers are cached. The key combines the question, every source version the aske
 Asking has usage limits, checked before any model is called: 6 questions a minute per person, 60,000 model tokens a day per person, and 250,000 a day for everyone together (roughly the free tiers' daily allowance). Over a limit, the API answers `429` with a `Retry-After` header and a sentence saying when to try again. A database lock per person stops questions sent at the same moment from all slipping past the per-minute limit. Each answer also has a 90-second deadline covering every model call, retry and rate-limit wait. All four numbers are settings, and `0` turns a limit off.
 
 Administrators have a **Metrics** page: answers by outcome, time to answer (median and 95th percentile), how often the cache answered and how often the backup model was needed, tokens per answer, model failures by type, questions refused by usage limits, background jobs, and a day-by-day table. It also shows what the tokens would cost at list prices; on the free tiers nothing is billed. Every number comes from the app's own tables (`answer_runs`, `llm_calls`, `jobs`). The page shows counts and timings only, never questions, answers or who asked.
+
+Each answer can also be **traced** with OpenTelemetry and viewed in Phoenix. The trace is a tree of timed steps nested under the HTTP request: cache lookup, choosing tables, planning, each model call (provider, model, tokens), each query, document search, writing and verification. Rate-limit waits, failovers and repairs are events on the step they delayed. Spans carry metadata only (ids, counts, statuses, tokens and timings), never the question, prompts, rows or answer, because a trace store sits outside the app's access control. `TRACING_RECORD_CONTENT=true` adds the question and answer for local debugging with synthetic data. Without `TRACING_ENDPOINT`, tracing is off and costs nothing.
 
 Employees can **follow** a source. When a new version is published, followers who can read it at that moment get an in-app notification. The list is filtered by current access every time it's read, so revoking access hides notifications as well.
 
