@@ -14,7 +14,8 @@
 - Replies must be JSON matching a Pydantic model. If one doesn't, the model is asked once more
   with the validation error ("repair"); a second failure raises LLMOutputError.
 - Every attempt is recorded as a CallRecord (provider, model, tokens, latency, outcome) for
-  the llm_calls table. API keys are SecretStr and never logged.
+  the llm_calls table, and as a tracing span (app/tracing.py); waits, failovers and repairs
+  are events on the surrounding step's span. API keys are SecretStr and never logged.
 """
 
 import json
@@ -24,9 +25,11 @@ from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
 import httpx
+from opentelemetry import trace
 from pydantic import BaseModel, ValidationError
 
 from app.config import Settings, get_settings
+from app.tracing import KIND, fail, tracer
 
 GROQ_URL = "https://api.groq.com/openai/v1"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -179,12 +182,16 @@ class LLMClient:
                 raise  # the provider answered (our prompt is the problem), or time is up
             except Exception as e:  # provider failed after retry: try the next one
                 last_error = e
+                trace.get_current_span().add_event(
+                    "provider failed", {"provider": provider.name, "error": _describe(e)}
+                )
                 wait = _rate_limit_wait(e)
                 if skipped is None and has_next and wait and wait > FAILOVER_INSTEAD_OF_WAITING:
                     skipped = (provider, wait)
         if skipped and _fits(skipped[1] + self.retry_delay, deadline):
             # Every provider failed, but one only asked us to wait: better late than never.
             provider, wait = skipped
+            _waiting("every provider failed; waiting out a rate limit", wait + self.retry_delay)
             time.sleep(wait + self.retry_delay)
             try:
                 return self._with_repair(
@@ -206,6 +213,7 @@ class LLMClient:
             return schema.model_validate_json(_extract_json(text))
         except (ValidationError, ValueError) as first:
             calls[-1].status = "invalid_output"
+            trace.get_current_span().add_event("invalid output; asking again", {"purpose": purpose})
             repair = [
                 *messages,
                 {"role": "assistant", "content": text},
@@ -237,10 +245,21 @@ class LLMClient:
             if left is not None and left <= 0:
                 raise DeadlineExceededError("The answer took too long to prepare.")
             start = time.monotonic()
+            span = tracer.start_span(
+                f"llm {purpose} ({provider.name})",
+                attributes={
+                    KIND: "LLM",
+                    "llm.provider": provider.name,
+                    "llm.model_name": provider.model,
+                    "llm.purpose": purpose,
+                },
+            )
             try:
                 timeout = self.timeout if left is None else min(self.timeout, left)
                 completion = provider.complete(messages, timeout)
             except Exception as e:
+                fail(span, _describe(e))
+                span.end()
                 calls.append(
                     CallRecord(
                         purpose,
@@ -259,10 +278,12 @@ class LLMClient:
                     raise  # no time to wait: the next provider, or give up
                 if wait is not None and rate_limit_retries > 0:
                     rate_limit_retries -= 1
+                    _waiting(f"{provider.name} rate limit", wait + self.retry_delay)
                     time.sleep(wait + self.retry_delay)
                     continue
                 if wait is None and _is_transient(e) and transient_retries > 0:
                     transient_retries -= 1
+                    _waiting(f"{provider.name} {_describe(e)}; retrying", self.retry_delay)
                     time.sleep(self.retry_delay)
                     continue
                 raise
@@ -277,7 +298,21 @@ class LLMClient:
                     completion.completion_tokens,
                 )
             )
+            span.set_attributes(
+                {
+                    "llm.token_count.prompt": completion.prompt_tokens or 0,
+                    "llm.token_count.completion": completion.completion_tokens or 0,
+                    "llm.token_count.total": (completion.prompt_tokens or 0)
+                    + (completion.completion_tokens or 0),
+                }
+            )
+            span.end()
             return completion.text
+
+
+def _waiting(reason: str, seconds: float) -> None:
+    """Note a deliberate pause on the step's span, so a trace shows where time went idle."""
+    trace.get_current_span().add_event("waiting", {"reason": reason, "seconds": seconds})
 
 
 def _time_left(deadline: float | None) -> float | None:

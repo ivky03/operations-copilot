@@ -52,6 +52,7 @@ from app.query.executor import QueryTimeoutError, execute
 from app.query.grounding import ground
 from app.query.plan import QueryPlan
 from app.query.schema_retrieval import select_tables
+from app.tracing import KIND, fail, record_content, tracer
 
 
 @dataclass
@@ -255,6 +256,14 @@ def _replay(
     )
 
 
+def _step(name: str, kind: str = "CHAIN", **attributes):
+    """A traced step. Exception messages aren't recorded: a database error can quote values
+    from the question, and traces hold metadata only (app/tracing.py)."""
+    return tracer.start_as_current_span(
+        name, attributes={KIND: kind, **attributes}, record_exception=False
+    )
+
+
 def answer_question(
     db: Session,
     user: User,
@@ -264,6 +273,36 @@ def answer_question(
     conversation: Conversation | None = None,
     on_event: Callable[[str, dict], None] | None = None,
     use_cache: bool = False,
+) -> AnswerResult:
+    """Answer one question (see the module docstring), traced as one `answer` span."""
+    with _step("answer", **{"answer.in_conversation": conversation is not None}) as span:
+        result = _answer(db, user, question, planner, writer, conversation, on_event, use_cache)
+        span.set_attributes(
+            {
+                "answer.run_id": result.run_id,
+                "answer.status": result.status,
+                "answer.cached": result.cached,
+                "answer.evidence_items": len(result.evidence),
+                "answer.passages": len(result.passages),
+                "answer.latency_ms": result.latency_ms,
+            }
+        )
+        if record_content():
+            span.set_attributes({"input.value": question, "output.value": result.answer})
+        if result.status == "error":
+            fail(span, "the answer ended in an error")
+        return result
+
+
+def _answer(
+    db: Session,
+    user: User,
+    question: str,
+    planner: LLMClient,
+    writer: LLMClient,
+    conversation: Conversation | None,
+    on_event: Callable[[str, dict], None] | None,
+    use_cache: bool,
 ) -> AnswerResult:
     def emit(event: str, **data) -> None:
         if on_event:
@@ -286,18 +325,36 @@ def answer_question(
         turns = prior_turns(db, user, conversation.id) if conversation else []
         history = render(turns)
         if use_cache and not history:  # follow-ups depend on the conversation: never cached
-            readable = cache.readable_versions(db, user)
-            key = cache.cache_key(question, readable, planner, writer)
-            if (hit := cache.lookup(db, key, readable)) is not None:
+            with _step("cache lookup") as span:
+                readable = cache.readable_versions(db, user)
+                key = cache.cache_key(question, readable, planner, writer)
+                hit = cache.lookup(db, key, readable)
+                span.set_attribute("cache.hit", hit is not None)
+            if hit is not None:
                 return _replay(db, user, question, hit, conversation, emit, start)
         emit("step", step="planning")
         catalog = Catalog.for_user(db, user)
         # A follow-up ("and April?") names no tables: retrieve for the previous turn too.
         retrieve_for = [question] + ([turns[-1].standalone] if turns else [])
-        shown, schema = _choose_schema(db, catalog, retrieve_for)
-        plan = _plan_with_retry(
-            planner, db, user, catalog, question, calls, history, shown, deadline
-        )
+        with _step("choose tables") as span:
+            shown, schema = _choose_schema(db, catalog, retrieve_for)
+            span.set_attributes(
+                {
+                    "schema.mode": schema["mode"],
+                    "schema.readable_tables": len(catalog.datasets),
+                    "schema.tables_shown": len(shown)
+                    if shown is not None
+                    else len(catalog.datasets),
+                }
+            )
+        with _step("plan") as span:
+            plan = _plan_with_retry(
+                planner, db, user, catalog, question, calls, history, shown, deadline
+            )
+            span.set_attributes(
+                {"plan.kind": plan.kind, "plan.queries": len(plan.queries), "plan.retried":
+                 sum(c.purpose == "plan" for c in calls) > 1}
+            )  # fmt: skip
         if history and plan.standalone_question:
             standalone = plan.standalone_question  # "And April?" → "Net sales by country, April"
         emit(
@@ -320,22 +377,30 @@ def answer_question(
         if queries:
             emit("step", step="querying")
         for i, query in enumerate(queries, start=1):
-            grounded = _ground_plan(db, catalog, query, standalone, notes)
-            compiled = compile_plan(grounded, catalog)
-            evidence.append(build_evidence(i, grounded, compiled, execute(compiled)))
+            with _step(f"query {i}", **{"query.metric": query.metric}) as span:
+                grounded = _ground_plan(db, catalog, query, standalone, notes)
+                compiled = compile_plan(grounded, catalog)
+                evidence.append(build_evidence(i, grounded, compiled, execute(compiled)))
+                span.set_attribute("query.rows", len(evidence[-1].rows))
         if evidence:
             emit("evidence", items=[e.as_dict() for e in evidence], notes=notes)
         if searches:
             emit("step", step="searching")
-            passages = retrieve_passages(db, user, searches, plan.include_history)
+            with _step(
+                "search documents", "RETRIEVER", **{"search.queries": len(searches)}
+            ) as span:
+                passages = retrieve_passages(db, user, searches, plan.include_history)
+                span.set_attribute("search.passages", len(passages))
             emit("passages", items=[p.as_dict() for p in passages])
         if not evidence and not passages:
             raise _Stop("unanswerable", NOT_IN_DOCUMENTS)
 
         emit("step", step="writing")
-        draft = write_answer(
-            writer, standalone, evidence, notes, calls, passages=passages, deadline=deadline
-        )
+        with _step("write") as span:
+            draft = write_answer(
+                writer, standalone, evidence, notes, calls, passages=passages, deadline=deadline
+            )
+            span.set_attribute("write.answerable", draft.answerable)
         if not draft.answerable and not evidence:
             # The writer read the passages and found nothing relevant. Say so in our own words
             # rather than showing model text that can't be checked against a citation.
@@ -344,17 +409,22 @@ def answer_question(
         text = normalise_citations(draft.answer)
         asked = f"{question} {standalone}"  # numbers the user typed, either way
         emit("step", step="verifying")
-        check = verify(text, evidence, asked, passages)
+        with _step("verify") as span:
+            check = verify(text, evidence, asked, passages)
+            span.set_attribute("verify.ok", check.ok)
         rejected = []
         if not check.ok:
             rejected.append({"draft": text, "problems": check.feedback()})
             emit("step", step="rewriting")  # the problems themselves stay in the trace
-            text = normalise_citations(
-                write_answer(
-                    writer, standalone, evidence, notes, calls, check.feedback(), passages, deadline
-                ).answer
-            )
-            check = verify(text, evidence, asked, passages)
+            with _step("rewrite") as span:
+                text = normalise_citations(
+                    write_answer(
+                        writer, standalone, evidence, notes, calls, check.feedback(), passages,
+                        deadline,
+                    ).answer
+                )  # fmt: skip
+                check = verify(text, evidence, asked, passages)
+                span.set_attribute("verify.ok", check.ok)
             if not check.ok:
                 rejected.append({"draft": text, "problems": check.feedback()})
         verification = {
