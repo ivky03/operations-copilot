@@ -120,7 +120,7 @@ uv run python -m evals.run_answer_eval      # ~25 min on free tiers; results var
 uv run python -m evals.run_answer_eval --golden stage_a.heldout   # questions never used for tuning
 DATABASE_URL=<a Stage B database> uv run python -m evals.run_answer_eval --golden stage_b
 ```
-Held-out questions (`evals/golden/stage_a.heldout.yaml`) are committed before the change they measure, so a change can't be tuned to them. Each question set belongs to one data stage, and the runner refuses a database holding another: a question with no answer in Stage A may have one in Stage B. If an answer key turns out to be wrong, the key is corrected under a new version and the saved answers are scored again (`--rescore`), without new model calls; the original report is kept.
+Held-out questions (`evals/golden/stage_a.heldout.yaml`, `evals/golden/stage_c.labels_heldout.yaml`) are committed before the change they measure, so a change can't be tuned to them. Each question set belongs to one data stage, and the runner refuses a database holding another: a question with no answer in Stage A may have one in Stage B. If an answer key turns out to be wrong, the key is corrected under a new version and the saved answers are scored again (`--rescore`), without new model calls; the original report is kept.
  **No result is claimed before it has been measured.**
 
 ## Running locally
