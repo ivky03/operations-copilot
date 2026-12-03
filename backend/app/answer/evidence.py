@@ -6,6 +6,7 @@ here, in code, so the language model never has to do arithmetic.
 """
 
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 
 from app.query.compiler import CompiledQuery
 from app.query.executor import QueryResult
@@ -18,13 +19,18 @@ class EvidenceItem:
     metric: str
     title: str
     unit: str | None
-    description: str
+    description: str  # compact, for the answer writer's prompt ("net_sales; where country = …")
     columns: list[str]
     rows: list[dict]
     sql: str
     sources: list[dict]
     comparisons: list[dict] = field(default_factory=list)
     definition: str = ""  # the metric's governed definition, from its manifest
+    summary: str = ""  # the same query in plain English, for people (summarise())
+    # The values bound to the SQL's placeholders (:p0, :p1, ...), as text for display. They are
+    # sent to the database separately from the SQL (which is what makes injection impossible),
+    # so without them the SQL shown would hide every filter value.
+    sql_params: dict[str, str] = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -42,6 +48,76 @@ def describe(plan: QueryPlan) -> str:
     if plan.limit:
         parts.append(f"top {plan.limit}")
     return "; ".join(parts)
+
+
+def _name(column: str) -> str:
+    """'stores.store_name' → 'store name'."""
+    return column.rsplit(".", 1)[-1].replace("_", " ")
+
+
+def _join(items: list[str], word: str = "and") -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" {word} " + items[-1]
+
+
+def _dates(start: date, end: date) -> str:
+    """A half-open range [start, end) as people say it: 'in March 2026', 'from 3 to 9 March'."""
+    last = end - timedelta(days=1)
+    if start.day == 1 and end.day == 1:  # whole months
+        if (start.year, start.month) == (last.year, last.month):
+            return f"in {start:%B %Y}"
+        first = f"{start:%B}" if start.year == last.year else f"{start:%B %Y}"
+        return f"from {first} to {last:%B %Y}"
+    if start == last:
+        return f"on {start.day} {start:%B %Y}"
+    if (start.year, start.month) == (last.year, last.month):
+        first = f"{start.day}"
+    elif start.year == last.year:
+        first = f"{start.day} {start:%B}"
+    else:
+        first = f"{start.day} {start:%B %Y}"
+    return f"from {first} to {last.day} {last:%B %Y}"
+
+
+def _filter(dimension: str, op: str, values: list[str]) -> str:
+    quoted = [f"“{v}”" for v in values]
+    if op in ("=", "in"):
+        return f"where {_name(dimension)} is {_join(quoted, 'or')}"
+    if len(quoted) == 1:
+        return f"where {_name(dimension)} is not {quoted[0]}"
+    return f"where {_name(dimension)} is none of {_join(quoted)}"
+
+
+def _shown(value: object) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return "'" + value.replace("'", "''") + "'"  # as SQL would write it
+    if isinstance(value, list | tuple):
+        return "(" + ", ".join(_shown(v) for v in value) + ")"
+    return str(value)
+
+
+def summarise(plan: QueryPlan, title: str) -> str:
+    """The query in plain English, so a person can spot a wrong filter or date range without
+    reading SQL: 'Net sales, where country is “Ireland”, in March 2026, for each country.'"""
+    parts = [title]
+    parts += [_filter(f.dimension, f.op, list(f.values)) for f in plan.filters]
+    parts.append(
+        _dates(plan.time_range.start, plan.time_range.end)
+        if plan.time_range
+        else "over all dates in the data"
+    )
+    if plan.time_grain:
+        parts.append(f"per {plan.time_grain}")
+    if plan.dimensions:
+        parts.append("for each " + _join([_name(d) for d in plan.dimensions]))
+    smallest = plan.order == "metric_asc"
+    if plan.limit:
+        parts.append(f"{'bottom' if smallest else 'top'} {plan.limit}, "
+                     f"{'smallest' if smallest else 'largest'} first")  # fmt: skip
+    elif plan.order != "dimensions":
+        parts.append(f"{'smallest' if smallest else 'largest'} first")
+    return ", ".join(parts) + "."
 
 
 def _comparisons(plan: QueryPlan, result: QueryResult, metric: str) -> list[dict]:
@@ -90,4 +166,6 @@ def build_evidence(
         sources=[{"source": s.slug, "version": s.version} for s in compiled.sources],
         comparisons=_comparisons(plan, result, compiled.metric),
         definition=compiled.definition,
+        summary=summarise(plan, compiled.title),
+        sql_params={name: _shown(value) for name, value in compiled.params.items()},
     )

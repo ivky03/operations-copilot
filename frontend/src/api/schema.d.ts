@@ -886,6 +886,11 @@ export interface components {
             comparisons: {
                 [key: string]: string | number | null;
             }[];
+            /**
+             * Definition
+             * @default
+             */
+            definition: string;
             /** Description */
             description: string;
             /** Id */
@@ -902,6 +907,18 @@ export interface components {
             }[];
             /** Sql */
             sql: string;
+            /**
+             * Sql Params
+             * @default {}
+             */
+            sql_params: {
+                [key: string]: string;
+            };
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
             /** Title */
             title: string;
             /** Unit */
