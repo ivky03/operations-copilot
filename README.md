@@ -19,6 +19,31 @@ Teams want to ask questions like *"Compare last month's net revenue by region, a
 
 Operations Copilot is designed around those failure modes.
 
+## Results
+
+Measured, not claimed. Every number comes from a saved run in `evals/reports/`; details in [docs/evaluation.md](docs/evaluation.md).
+
+| | |
+|---|---|
+| End-to-end answers at 50 tables and 114 documents | **45 / 47** correct against an independent oracle |
+| Questions never used for tuning | **25 / 25** (Stage A), **13 / 13** (Stage C) |
+| Restricted, revoked, archived or deleted content reaching any answer, search, cache, notification or model prompt | **0**, checked on every CI run |
+| Prompt size at 50 tables, retrieved vs every table described | **3,916 vs 12,346** tokens, with the same accuracy |
+| Time to answer at 50 tables (median / 95th percentile, free tiers) | **2.6–3.5 s / 10–14 s** |
+| Cost per answer at list prices | **$0.0016** (actual spend $0 on free tiers) |
+| Recovery after a database restart | **1.3 s**, without restarting the API |
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Architecture](docs/architecture.md) | Components, one answer step by step, ingestion, security model, main decisions and the alternatives rejected |
+| [Evaluation](docs/evaluation.md) | Every measured result: answers by data stage, held-out sets, the scale experiment, retrieval, leakage, cost and latency |
+| [Reliability](docs/reliability.md) | What happens when each part fails, backups, restore drills |
+| [Limitations](docs/limitations.md) | What the evidence doesn't cover and what the system doesn't do |
+| [At 100× scale](docs/scale.md) | What would break first, and what would change |
+| [Five-minute demo](docs/demo.md) | A script for showing it live |
+
 ## Domain-agnostic by design
 
 Nothing in the engine is specific to one industry:
@@ -75,22 +100,7 @@ flowchart LR
 | Models | Groq (primary), Gemini (fallback); local CPU embeddings | Query planning and answer writing; semantic search without a GPU |
 | Observability | Structured logs, telemetry tables, OpenTelemetry | Per-answer traces, latency, token and cost accounting |
 
-A single-host deployment is a deliberate scope choice. Its limitations (no high availability, vertical scaling only, recovery point equal to the backup interval) will be documented alongside any deployment.
-
-## Roadmap
-
-| Area | Scope |
-|---|---|
-| Foundation | Local infrastructure, health checks, migrations, CI, cost guardrail |
-| Reference data | Synthetic dataset generator with an independent oracle for expected answers |
-| Access control | Sessions, groups and roles, source permissions, data catalog |
-| Structured Q&A | Typed query plans, SQL compilation, value grounding, numeric verification |
-| Document Q&A | Hybrid retrieval (full-text + vector), citations with versions |
-| Combined answers & conversations | Data + documents in one answer, follow-ups, persistent chats |
-| Ingestion pipeline | Steward uploads, validation, preview, publish, retries |
-| Source lifecycle | Versioning, cache invalidation, notifications, deletion and revocation |
-| Scale experiments | ~50 tables / ~120 documents; full vs retrieved schema context, measured |
-| Reliability & cost | Budgets, rate limits, tracing, failure-injection and recovery drills |
+Everything runs locally today; a single-host deployment is designed but not built ([limitations](docs/limitations.md#operations)).
 
 ## Evaluation
 
@@ -120,7 +130,7 @@ uv run python -m evals.run_answer_eval      # ~25 min on free tiers; results var
 uv run python -m evals.run_answer_eval --golden stage_a.heldout   # questions never used for tuning
 DATABASE_URL=<a Stage B database> uv run python -m evals.run_answer_eval --golden stage_b
 ```
-Held-out questions (`evals/golden/stage_a.heldout.yaml`) are committed before the change they measure, so a change can't be tuned to them. Each question set belongs to one data stage, and the runner refuses a database holding another: a question with no answer in Stage A may have one in Stage B. If an answer key turns out to be wrong, the key is corrected under a new version and the saved answers are scored again (`--rescore`), without new model calls; the original report is kept.
+Held-out questions (`evals/golden/stage_a.heldout.yaml`, `evals/golden/stage_c.labels_heldout.yaml`) are committed before the change they measure, so a change can't be tuned to them. Each question set belongs to one data stage, and the runner refuses a database holding another: a question with no answer in Stage A may have one in Stage B. If an answer key turns out to be wrong, the key is corrected under a new version and the saved answers are scored again (`--rescore`), without new model calls; the original report is kept.
  **No result is claimed before it has been measured.**
 
 ## Running locally
@@ -180,10 +190,13 @@ What happens when each part fails is in [docs/reliability.md](docs/reliability.m
 ## Repository layout
 
 ```
-backend/            FastAPI application, migrations, tests
+backend/            FastAPI application, worker, migrations, tests, evaluation runners
 frontend/           React + TypeScript web app
+data/               Synthetic datasets, manifests and documents (Stages A, B, C)
+evals/              Golden question sets and saved evaluation reports
+docs/               Architecture, evaluation, reliability, limitations, scale, demo
 .github/workflows/  CI pipeline
-docker-compose.yml  Local PostgreSQL and AWS emulator
+docker-compose.yml  Local PostgreSQL, AWS emulator and (optional) trace viewer
 ```
 
 ---
