@@ -1,0 +1,5189 @@
+{
+  "meta": {
+    "kind": "model-quality evaluation (real language model; not a CI test)",
+    "dataset": "stage_c",
+    "golden": "stage_c",
+    "golden_version": 1,
+    "timestamp": "2026-12-03T13:54:58+00:00",
+    "commit": "dd8a16f",
+    "uncommitted_changes": false,
+    "planner_model": "openai/gpt-oss-120b",
+    "writer_model": "openai/gpt-oss-120b",
+    "fallback_model": "gemini-3.5-flash-lite",
+    "prompt_versions": {
+      "planner": "planner-v7",
+      "writer": "writer-v3"
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "cases_run": 47
+  },
+  "results": [
+    {
+      "id": "c4-01",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What was our revenue in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "net_sales",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ],
+        "notes": "Revenue is net sales, not web analytics, campaign-attributed or ledger revenue."
+      },
+      "standalone_question": "What was our revenue in March 2026?",
+      "status": "answered",
+      "answer": "Our revenue (net sales) in March\u202f2026 was \u20ac19,058.00 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "net_sales",
+          "description": "net_sales; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "net_sales": 19058.0
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Net sales"
+        },
+        {
+          "id": "C2",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Gross sales"
+        },
+        {
+          "id": "C3",
+          "source": "dashboard-vs-reported-sales",
+          "version": 1,
+          "heading": "Two different numbers"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "What these metrics do not include"
+        },
+        {
+          "id": "C5",
+          "source": "dashboard-vs-reported-sales",
+          "version": 1,
+          "heading": "Which to use"
+        },
+        {
+          "id": "C6",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Introduction"
+        }
+      ],
+      "latency_ms": 2899,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 185
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4404,
+          "completion_tokens": 139,
+          "latency_ms": 1418
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1227,
+          "completion_tokens": 68,
+          "latency_ms": 612
+        }
+      ],
+      "run_id": "37168d0f-84eb-4fb2-9841-5d6c31c39ad5",
+      "score": {
+        "case_id": "c4-01",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-02",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How much revenue did UK Online make in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "net_sales",
+            "filters": {
+              "month": [
+                "2026-04"
+              ],
+              "store_name": [
+                "UK Online"
+              ]
+            }
+          }
+        ],
+        "notes": "Online revenue in web analytics includes VAT and ignores cancellations."
+      },
+      "standalone_question": "How much revenue did UK Online make in April 2026?",
+      "status": "answered",
+      "answer": "UK Online recorded net sales of \u20ac2,643.70 in April\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "net_sales",
+          "description": "net_sales; where store_name = UK Online; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "net_sales": 2643.7
+            }
+          ]
+        },
+        {
+          "metric": "gross_sales",
+          "description": "gross_sales; where store_name = UK Online; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "gross_sales": 4028.9
+            }
+          ]
+        },
+        {
+          "metric": "cancellation_value",
+          "description": "cancellation_value; where store_name = UK Online; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "cancellation_value": 210.0
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Gross sales"
+        },
+        {
+          "id": "C2",
+          "source": "dashboard-vs-reported-sales",
+          "version": 1,
+          "heading": "Two different numbers"
+        },
+        {
+          "id": "C3",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Net sales"
+        },
+        {
+          "id": "C4",
+          "source": "dashboard-vs-reported-sales",
+          "version": 1,
+          "heading": "Which to use"
+        },
+        {
+          "id": "C5",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "What these metrics do not include"
+        },
+        {
+          "id": "C6",
+          "source": "dashboard-vs-reported-sales",
+          "version": 1,
+          "heading": "Why they differ"
+        }
+      ],
+      "latency_ms": 3968,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 173
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4407,
+          "completion_tokens": 412,
+          "latency_ms": 3001
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1445,
+          "completion_tokens": 70,
+          "latency_ms": 626
+        }
+      ],
+      "run_id": "8edd508b-4dcb-4c38-a996-e5f331b87c29",
+      "score": {
+        "case_id": "c4-02",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-03",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many orders did customers place in February 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "order_count",
+            "filters": {
+              "month": [
+                "2026-02"
+              ]
+            }
+          }
+        ],
+        "notes": "Customer orders; not web-tracked, campaign-attributed or purchase orders."
+      },
+      "standalone_question": "How many orders did customers place in February 2026?",
+      "status": "answered",
+      "answer": "Customers placed **37 orders** in February\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "order_count",
+          "description": "order_count; from 2026-02-01 up to (not including) 2026-03-01",
+          "rows": [
+            {
+              "order_count": 37
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 5158,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 193
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4581,
+          "completion_tokens": 115,
+          "latency_ms": 4074
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 640,
+          "completion_tokens": 56,
+          "latency_ms": 771
+        }
+      ],
+      "run_id": "29cfa54c-c3c6-4a67-9cc0-eaa56cc4949b",
+      "score": {
+        "case_id": "c4-03",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-04",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What was the total value of refunds paid in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "refund_value",
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ],
+        "notes": "Refunds paid, not the stock value written off after inspection."
+      },
+      "standalone_question": "What was the total value of refunds paid in April 2026?",
+      "status": "answered",
+      "answer": "The total value of refunds paid in April\u202f2026 was \u20ac2,093.20. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "refund_value",
+          "description": "refund_value; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "refund_value": 2093.2
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 6632,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3575,
+          "completion_tokens": 134,
+          "latency_ms": 910
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 159
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 646,
+          "completion_tokens": 80,
+          "latency_ms": 440
+        }
+      ],
+      "run_id": "74aa22db-bc46-41c1-8a02-9579a0974ab5",
+      "score": {
+        "case_id": "c4-04",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-05",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many Linen Throws did we sell in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "units_sold",
+            "filters": {
+              "month": [
+                "2026-03"
+              ],
+              "product_name": [
+                "Linen Throw"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many Linen Throws did we sell in March 2026?",
+      "status": "answered",
+      "answer": "We sold **6 units** of Linen Throws in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "units_sold",
+          "description": "units_sold; where product_name = Linen Throw; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "units_sold": 6.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 8353,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 153
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3654,
+          "completion_tokens": 167,
+          "latency_ms": 7725
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 653,
+          "completion_tokens": 60,
+          "latency_ms": 381
+        }
+      ],
+      "run_id": "98a61112-4473-4079-a045-186e0524b88e",
+      "score": {
+        "case_id": "c4-05",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-06",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What is the average order value in each country?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_order_value",
+            "group_by": [
+              "country"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What is the average order value in each country?",
+      "status": "answered",
+      "answer": "**Average order value by country**\n\n- France: \u20ac404.42 [D1]\n- Germany: \u20ac367.50 [D1]\n- Ireland: \u20ac511.25 [D1]\n- Netherlands: \u20ac450.32 [D1]\n- Spain: \u20ac385.45 [D1]\n- United Kingdom: \u20ac406.78 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_order_value",
+          "description": "average_order_value; by country",
+          "rows": [
+            {
+              "country": "France",
+              "average_order_value": 404.42083333333335
+            },
+            {
+              "country": "Germany",
+              "average_order_value": 367.4955882352941
+            },
+            {
+              "country": "Ireland",
+              "average_order_value": 511.25
+            },
+            {
+              "country": "Netherlands",
+              "average_order_value": 450.3181818181818
+            },
+            {
+              "country": "Spain",
+              "average_order_value": 385.45
+            },
+            {
+              "country": "United Kingdom",
+              "average_order_value": 406.7754716981132
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 4888,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 191
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4856,
+          "completion_tokens": 93,
+          "latency_ms": 3858
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 728,
+          "completion_tokens": 126,
+          "latency_ms": 692
+        }
+      ],
+      "run_id": "4a53118e-d4a4-4e74-bca7-e99f536c2a5f",
+      "score": {
+        "case_id": "c4-06",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-07",
+      "category": "calculation",
+      "persona": "finance",
+      "question": "What was the cancellation rate in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "cancellation_rate",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "What was the cancellation rate in March 2026?",
+      "status": "answered",
+      "answer": "The cancellation rate for March\u202f2026 was **0.0425531914893617** (\u2248\u202f4.26\u202f%) [D1][C3]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "cancellation_rate",
+          "description": "cancellation_rate; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "cancellation_rate": 0.0425531914893617
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Cancellation value"
+        },
+        {
+          "id": "C2",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Gross sales"
+        },
+        {
+          "id": "C3",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Cancellation rate"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Net sales"
+        },
+        {
+          "id": "C5",
+          "source": "cancellation-policy",
+          "version": 1,
+          "heading": "How cancellations are recorded"
+        },
+        {
+          "id": "C6",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "What these metrics do not include"
+        }
+      ],
+      "latency_ms": 21158,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 165
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 2414
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 813
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3710,
+          "completion_tokens": 144,
+          "latency_ms": 732
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 160
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1217,
+          "completion_tokens": 95,
+          "latency_ms": 661
+        }
+      ],
+      "run_id": "8fec126c-f68f-43cb-afd2-876ef309f6db",
+      "score": {
+        "case_id": "c4-07",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c4-08",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "Show net sales by product category for April 2026.",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "net_sales",
+            "group_by": [
+              "category"
+            ],
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "Show net sales by product category for April 2026.",
+      "status": "answered",
+      "answer": "**Net sales for April\u202f2026 by product category**\n\n- Decor: \u20ac2,735.00 [D1]\n- Furniture: \u20ac5,837.00 [D1]\n- Kitchen: \u20ac2,050.00 [D1]\n- Lighting: \u20ac1,423.50 [D1]\n- Textiles: \u20ac1,839.80 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "net_sales",
+          "description": "net_sales; by category; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "category": "Decor",
+              "net_sales": 2735.0
+            },
+            {
+              "category": "Furniture",
+              "net_sales": 5837.0
+            },
+            {
+              "category": "Kitchen",
+              "net_sales": 2050.0
+            },
+            {
+              "category": "Lighting",
+              "net_sales": 1423.5
+            },
+            {
+              "category": "Textiles",
+              "net_sales": 1839.8
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 3252,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 168
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3814,
+          "completion_tokens": 132,
+          "latency_ms": 1270
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 736,
+          "completion_tokens": 132,
+          "latency_ms": 1734
+        }
+      ],
+      "run_id": "b8d75ae7-8ea0-4446-80b5-02c08108e79f",
+      "score": {
+        "case_id": "c4-08",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-01",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What was the on-time delivery rate for each carrier?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "on_time_delivery_rate",
+            "group_by": [
+              "carrier"
+            ]
+          }
+        ],
+        "notes": "Actual deliveries, not the contractual delivery days in the carriers table."
+      },
+      "standalone_question": "What was the on-time delivery rate for each carrier?",
+      "status": "answered",
+      "answer": "- Hexa Express: 0.85\u202f(85\u202f%) [D1]\n- Parcelwise UK: 0.8181818181818182\u202f(\u224881.82\u202f%) [D1]\n- Rhein Logistik: 0.8723404255319149\u202f(\u224887.23\u202f%) [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "on_time_delivery_rate",
+          "description": "on_time_delivery_rate; by carrier",
+          "rows": [
+            {
+              "carrier": "Hexa Express",
+              "on_time_delivery_rate": 0.85
+            },
+            {
+              "carrier": "Parcelwise UK",
+              "on_time_delivery_rate": 0.8181818181818182
+            },
+            {
+              "carrier": "Rhein Logistik",
+              "on_time_delivery_rate": 0.8723404255319149
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "delivery-performance",
+          "version": 1,
+          "heading": "Promised delivery date"
+        },
+        {
+          "id": "C2",
+          "source": "shipping-and-delivery",
+          "version": 1,
+          "heading": "Delivery charges"
+        },
+        {
+          "id": "C3",
+          "source": "delivery-performance",
+          "version": 1,
+          "heading": "On-time delivery rate"
+        },
+        {
+          "id": "C4",
+          "source": "shipping-and-delivery",
+          "version": 1,
+          "heading": "Delivery times"
+        },
+        {
+          "id": "C5",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Performance review"
+        },
+        {
+          "id": "C6",
+          "source": "product-information-standards",
+          "version": 1,
+          "heading": "Two-person delivery"
+        }
+      ],
+      "latency_ms": 2263,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 184
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4367,
+          "completion_tokens": 115,
+          "latency_ms": 1396
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1348,
+          "completion_tokens": 121,
+          "latency_ms": 554
+        }
+      ],
+      "run_id": "971e4a7b-05d9-417f-9666-0c602c09a978",
+      "score": {
+        "case_id": "c15-01",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-02",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many units did our stores have in stock at the end of 31 March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "units_on_hand",
+            "filters": {
+              "day": [
+                "2026-03-31"
+              ]
+            }
+          }
+        ],
+        "notes": "Store stock (daily), not distribution-centre stock (weekly)."
+      },
+      "standalone_question": "How many units did our stores have in stock at the end of 31 March 2026?",
+      "status": "answered",
+      "answer": "Our stores had **1,461 units** in stock at the end of 31\u202fMarch\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "units_on_hand",
+          "description": "units_on_hand; from 2026-03-31 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "units_on_hand": 1461.0
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "stock-count-procedure",
+          "version": 1,
+          "heading": "What the daily stock figure means"
+        },
+        {
+          "id": "C2",
+          "source": "stock-count-procedure",
+          "version": 1,
+          "heading": "Movements"
+        },
+        {
+          "id": "C3",
+          "source": "stock-count-procedure",
+          "version": 1,
+          "heading": "Stockouts"
+        },
+        {
+          "id": "C4",
+          "source": "warehouse-manual-midlands-dc",
+          "version": 1,
+          "heading": "Stock counts"
+        }
+      ],
+      "latency_ms": 8136,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 191
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4118,
+          "completion_tokens": 147,
+          "latency_ms": 1086
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 143
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1090,
+          "completion_tokens": 92,
+          "latency_ms": 532
+        }
+      ],
+      "run_id": "70d19713-07bb-424b-a7b3-c26246986b3f",
+      "score": {
+        "case_id": "c15-02",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-03",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "How many purchase orders did we place with suppliers in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "purchase_order_count",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many purchase orders did we place with suppliers in March 2026?",
+      "status": "answered",
+      "answer": "We placed **31** purchase orders with suppliers in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "purchase_order_count",
+          "description": "purchase_order_count; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "purchase_order_count": 31
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1934,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 158
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3611,
+          "completion_tokens": 129,
+          "latency_ms": 932
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 641,
+          "completion_tokens": 50,
+          "latency_ms": 744
+        }
+      ],
+      "run_id": "efc986f4-cf7d-4616-8d54-a3ea10cc0f1f",
+      "score": {
+        "case_id": "c15-03",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-04",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What is the average customer satisfaction rating on support tickets?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_csat"
+          }
+        ],
+        "notes": "CSAT (1-5 after a ticket); not NPS, product ratings or the staff survey."
+      },
+      "standalone_question": "What is the average customer satisfaction rating on support tickets?",
+      "status": "answered",
+      "answer": "The average customer satisfaction rating on support tickets is **4.04375** [D1].",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_csat",
+          "description": "average_csat",
+          "rows": [
+            {
+              "average_csat": 4.04375
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Customer satisfaction (CSAT)"
+        },
+        {
+          "id": "C2",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Response time targets"
+        },
+        {
+          "id": "C3",
+          "source": "new-starter-guide-customer-service-agent",
+          "version": 1,
+          "heading": "Mandatory training"
+        },
+        {
+          "id": "C4",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Priorities"
+        }
+      ],
+      "latency_ms": 2233,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 185
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4049,
+          "completion_tokens": 97,
+          "latency_ms": 1413
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1006,
+          "completion_tokens": 70,
+          "latency_ms": 491
+        }
+      ],
+      "run_id": "b1d97ae7-bb57-47c4-96cb-09eb568d392d",
+      "score": {
+        "case_id": "c15-04",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-05",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many people currently work at the Berlin Store?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "headcount",
+            "filters": {
+              "store_name": [
+                "Berlin Store"
+              ]
+            }
+          }
+        ],
+        "notes": "People employed; not vacancies."
+      },
+      "standalone_question": "How many people currently work at the Berlin Store?",
+      "status": "answered",
+      "answer": "There is no data on the current headcount for the Berlin Store; the query returned no rows. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "headcount",
+          "description": "headcount; where store_name = Berlin Store; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": []
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "store-guide-berlin-store",
+          "version": 1,
+          "heading": "About the store"
+        },
+        {
+          "id": "C2",
+          "source": "store-guide-berlin-store",
+          "version": 1,
+          "heading": "Opening hours"
+        },
+        {
+          "id": "C3",
+          "source": "store-guide-berlin-store",
+          "version": 1,
+          "heading": "Deliveries"
+        },
+        {
+          "id": "C4",
+          "source": "store-guide-berlin-store",
+          "version": 1,
+          "heading": "Parking and access"
+        }
+      ],
+      "latency_ms": 5867,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 169
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3562,
+          "completion_tokens": 168,
+          "latency_ms": 5183
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 954,
+          "completion_tokens": 57,
+          "latency_ms": 377
+        }
+      ],
+      "run_id": "b3b89314-1120-461a-86f6-169cf7916d89",
+      "score": {
+        "case_id": "c15-05",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": false,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [
+          "expected headcount (1 rows) not matched; got [('headcount', 0)]"
+        ],
+        "passed": false
+      }
+    },
+    {
+      "id": "c15-06",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many hours did staff work at each store in February 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "hours_worked",
+            "group_by": [
+              "store_name"
+            ],
+            "filters": {
+              "month": [
+                "2026-02"
+              ]
+            }
+          }
+        ],
+        "notes": "Hours worked on shifts; not overtime hours or training hours."
+      },
+      "standalone_question": "How many hours did staff work at each store in February 2026?",
+      "status": "answered",
+      "answer": "**Hours worked by store in February\u202f2026**\n\n- Amsterdam Store: 433.0\u202fhours [D1]\n- Berlin Store: 552.5\u202fhours [D1]\n- DE Online: 296.0\u202fhours [D1]\n- Dublin Store: 584.0\u202fhours [D1]\n- London Flagship: 534.5\u202fhours [D1]\n- Madrid Store: 487.0\u202fhours [D1]\n- UK Online: 279.0\u202fhours [D1]\n- Unnamed store (store_name\u202fnull): 420.0\u202fhours [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "hours_worked",
+          "description": "hours_worked; by store_name; from 2026-02-01 up to (not including) 2026-03-01",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "hours_worked": 433.0
+            },
+            {
+              "store_name": "Berlin Store",
+              "hours_worked": 552.5
+            },
+            {
+              "store_name": "DE Online",
+              "hours_worked": 296.0
+            },
+            {
+              "store_name": "Dublin Store",
+              "hours_worked": 584.0
+            },
+            {
+              "store_name": "London Flagship",
+              "hours_worked": 534.5
+            },
+            {
+              "store_name": "Madrid Store",
+              "hours_worked": 487.0
+            },
+            {
+              "store_name": "UK Online",
+              "hours_worked": 279.0
+            },
+            {
+              "store_name": null,
+              "hours_worked": 420.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2413,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 172
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3948,
+          "completion_tokens": 137,
+          "latency_ms": 1269
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 781,
+          "completion_tokens": 183,
+          "latency_ms": 816
+        }
+      ],
+      "run_id": "1d13ce0e-a64c-480b-9901-ba48224d8046",
+      "score": {
+        "case_id": "c15-06",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-07",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What was the budgeted cost for March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "budgeted_cost",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ],
+        "notes": "The budget, not ledger operating expenses."
+      },
+      "standalone_question": "What was the budgeted cost for March 2026?",
+      "status": "answered",
+      "answer": "The budgeted cost for March\u202f2026 was \u20ac358,500.00. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "budgeted_cost",
+          "description": "budgeted_cost; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "budgeted_cost": 358500.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 3209,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 182
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3603,
+          "completion_tokens": 109,
+          "latency_ms": 1957
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 641,
+          "completion_tokens": 67,
+          "latency_ms": 978
+        }
+      ],
+      "run_id": "a69f9709-653f-4306-ac31-0e4db8fbf94c",
+      "score": {
+        "case_id": "c15-07",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c15-08",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many customer support tickets were opened in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "ticket_count",
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many customer support tickets were opened in April 2026?",
+      "status": "answered",
+      "answer": "**86** customer support tickets were opened in April\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "ticket_count",
+          "description": "ticket_count; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "ticket_count": 86
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 5355,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 166
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4080,
+          "completion_tokens": 116,
+          "latency_ms": 4416
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 634,
+          "completion_tokens": 57,
+          "latency_ms": 677
+        }
+      ],
+      "run_id": "686673fe-062e-4763-9f2f-bf98520a3fb7",
+      "score": {
+        "case_id": "c15-08",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-01",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How much did we spend on advertising in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "media_spend",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ],
+        "notes": "Media spend actually spent; not campaign budgets or expense claims."
+      },
+      "standalone_question": "How much did we spend on advertising in March 2026?",
+      "status": "answered",
+      "answer": "We spent \u20ac1,211.79 on advertising in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "media_spend",
+          "description": "media_spend; by month; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "month": "2026-03",
+              "media_spend": 1211.79
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 11654,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 175
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 4344,
+          "completion_tokens": 104,
+          "latency_ms": 696
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 145
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 654,
+          "completion_tokens": 63,
+          "latency_ms": 477
+        }
+      ],
+      "run_id": "6b4ab116-2271-46de-a9d8-f9b37c1e230f",
+      "score": {
+        "case_id": "c30-01",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-02",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many visits did the web shops get from mobile devices in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "sessions",
+            "filters": {
+              "month": [
+                "2026-04"
+              ],
+              "device": [
+                "mobile"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many visits did the web shops get from mobile devices in April 2026?",
+      "status": "answered",
+      "answer": "The web shops received **1,592** visits from mobile devices in April\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "sessions",
+          "description": "sessions; where device = mobile; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "sessions": 1592.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 13650,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 183
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3702,
+          "completion_tokens": 155,
+          "latency_ms": 12774
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 645,
+          "completion_tokens": 66,
+          "latency_ms": 556
+        }
+      ],
+      "run_id": "4b126deb-485f-4a4b-98f8-e74d04e0944c",
+      "score": {
+        "case_id": "c30-02",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-03",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many people came into the London Flagship store in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "visitors",
+            "filters": {
+              "month": [
+                "2026-03"
+              ],
+              "store_name": [
+                "London Flagship"
+              ]
+            }
+          }
+        ],
+        "notes": "Footfall; not orders."
+      },
+      "standalone_question": "How many people came into the London Flagship store in March 2026?",
+      "status": "answered",
+      "answer": "**2,434 people** entered the London Flagship store in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "visitors",
+          "description": "visitors; where store_name = London Flagship; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "visitors": 2434.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 10623,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 187
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4157,
+          "completion_tokens": 167,
+          "latency_ms": 9413
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 653,
+          "completion_tokens": 64,
+          "latency_ms": 796
+        }
+      ],
+      "run_id": "a24c1ec4-28ed-4c1f-8e53-5e145b4f73ae",
+      "score": {
+        "case_id": "c30-03",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-04",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What is the average landed cost per unit of each product?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_landed_cost",
+            "group_by": [
+              "product_name"
+            ]
+          }
+        ],
+        "notes": "Landed cost from product costs; purchase orders exclude freight."
+      },
+      "standalone_question": "What is the average landed cost per unit of each product?",
+      "status": "answered",
+      "answer": "**Average landed cost per unit**\n\n- Blue Desk Lamp: \u20ac16.64 [D1]\n- Brass Floor Lamp: \u20ac57.09 [D1]\n- Cast Iron Skillet: \u20ac21.26 [D1]\n- Ceramic Planter: \u20ac11.23 [D1]\n- Cotton Bath Towel: \u20ac8.95 [D1]\n- Desk Lamp Shade: \u20ac6.77 [D1]\n- Enamel Kettle: \u20ac23.29 [D1]\n- Framed Print: \u20ac29.84 [D1]\n- Glass Storage Jar: \u20ac5.36 [D1]\n- Glass Vase: \u20ac17.08 [D1]\n- Jute Area Rug: \u20ac72.34 [D1]\n- Linen Napkin Set: \u20ac9.20 [D1]\n- Linen Throw: \u20ac22.79 [D1]\n- Oak Coffee Table: \u20ac167.80 [D1]\n- Oak Side Table: \u20ac93.85 [D1]\n- Olive Wood Board: \u20ac13.64 [D1]\n- Paper Pendant Light: \u20ac21.46 [D1]\n- Pine Bookshelf: \u20ac76.48 [D1]\n- Rattan Lounge Chair: \u20ac132.65 [D1]\n- Scented Candle: \u20ac6.45 [D1]\n- Stoneware Mug: \u20ac4.67 [D1]\n- Wall Mirror: \u20ac59.45 [D1]\n- Walnut Bench: \u20ac108.46 [D1]\n- White Desk Lamp: \u20ac18.16 [D1]\n- Wool Cushion Cover: \u20ac10.88 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_landed_cost",
+          "description": "average_landed_cost; by product_name",
+          "rows": [
+            {
+              "product_name": "Blue Desk Lamp",
+              "average_landed_cost": 16.635
+            },
+            {
+              "product_name": "Brass Floor Lamp",
+              "average_landed_cost": 57.0875
+            },
+            {
+              "product_name": "Cast Iron Skillet",
+              "average_landed_cost": 21.2575
+            },
+            {
+              "product_name": "Ceramic Planter",
+              "average_landed_cost": 11.23
+            },
+            {
+              "product_name": "Cotton Bath Towel",
+              "average_landed_cost": 8.945
+            },
+            {
+              "product_name": "Desk Lamp Shade",
+              "average_landed_cost": 6.765
+            },
+            {
+              "product_name": "Enamel Kettle",
+              "average_landed_cost": 23.2925
+            },
+            {
+              "product_name": "Framed Print",
+              "average_landed_cost": 29.8375
+            },
+            {
+              "product_name": "Glass Storage Jar",
+              "average_landed_cost": 5.36
+            },
+            {
+              "product_name": "Glass Vase",
+              "average_landed_cost": 17.0825
+            },
+            {
+              "product_name": "Jute Area Rug",
+              "average_landed_cost": 72.34
+            },
+            {
+              "product_name": "Linen Napkin Set",
+              "average_landed_cost": 9.195
+            },
+            {
+              "product_name": "Linen Throw",
+              "average_landed_cost": 22.785
+            },
+            {
+              "product_name": "Oak Coffee Table",
+              "average_landed_cost": 167.7975
+            },
+            {
+              "product_name": "Oak Side Table",
+              "average_landed_cost": 93.8475
+            },
+            {
+              "product_name": "Olive Wood Board",
+              "average_landed_cost": 13.6375
+            },
+            {
+              "product_name": "Paper Pendant Light",
+              "average_landed_cost": 21.46
+            },
+            {
+              "product_name": "Pine Bookshelf",
+              "average_landed_cost": 76.48
+            },
+            {
+              "product_name": "Rattan Lounge Chair",
+              "average_landed_cost": 132.6525
+            },
+            {
+              "product_name": "Scented Candle",
+              "average_landed_cost": 6.4525
+            },
+            {
+              "product_name": "Stoneware Mug",
+              "average_landed_cost": 4.6675
+            },
+            {
+              "product_name": "Wall Mirror",
+              "average_landed_cost": 59.445
+            },
+            {
+              "product_name": "Walnut Bench",
+              "average_landed_cost": 108.4575
+            },
+            {
+              "product_name": "White Desk Lamp",
+              "average_landed_cost": 18.1625
+            },
+            {
+              "product_name": "Wool Cushion Cover",
+              "average_landed_cost": 10.8775
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "product-cost-methodology",
+          "version": 1,
+          "heading": "Landed cost"
+        },
+        {
+          "id": "C2",
+          "source": "product-cost-methodology",
+          "version": 1,
+          "heading": "Purchase orders"
+        },
+        {
+          "id": "C3",
+          "source": "finance-margin-targets",
+          "version": 1,
+          "heading": "Actual margins"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "What these metrics do not include"
+        }
+      ],
+      "latency_ms": 8876,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 176
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3545,
+          "completion_tokens": 168,
+          "latency_ms": 2133
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1450,
+          "completion_tokens": 418,
+          "latency_ms": 2316
+        }
+      ],
+      "run_id": "9d4cd228-d7d0-4ae4-9f55-eff70a941844",
+      "score": {
+        "case_id": "c30-04",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-05",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many units were available in the Rhine DC on 30 March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "warehouse_units_available",
+            "filters": {
+              "day": [
+                "2026-03-30"
+              ],
+              "warehouse_name": [
+                "Rhine DC"
+              ]
+            }
+          }
+        ],
+        "notes": "Distribution-centre stock, not store stock."
+      },
+      "standalone_question": "How many units were available in the Rhine DC on 30 March 2026?",
+      "status": "answered",
+      "answer": "**5,383 units** were available in the Rhine DC on 30\u202fMarch\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "warehouse_units_available",
+          "description": "warehouse_units_available; where warehouse_name = Rhine DC; from 2026-03-30 up to (not including) 2026-03-31",
+          "rows": [
+            {
+              "warehouse_units_available": 5383.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 7260,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 190
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3810,
+          "completion_tokens": 173,
+          "latency_ms": 6501
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 658,
+          "completion_tokens": 70,
+          "latency_ms": 419
+        }
+      ],
+      "run_id": "b7f23788-072a-4f7b-bdf6-3f4b816223bf",
+      "score": {
+        "case_id": "c30-05",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-06",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many loyalty points were redeemed in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "points_redeemed",
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ],
+        "notes": "Redemptions are stored as negative numbers; reporting the size is fine."
+      },
+      "standalone_question": "How many loyalty points were redeemed in April 2026?",
+      "status": "answered",
+      "answer": "-6,500 loyalty points were redeemed in April\u202f2026. [D1]",
+      "notes": [
+        "Interpreted your question as entry type \u201credeem\u201d."
+      ],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "points_redeemed",
+          "description": "points_redeemed; where entry_type = redeem; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "points_redeemed": -6500.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1805,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 174
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4606,
+          "completion_tokens": 165,
+          "latency_ms": 1068
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 672,
+          "completion_tokens": 59,
+          "latency_ms": 456
+        }
+      ],
+      "run_id": "d5603ff7-0796-4927-a1cb-af8c8d30655c",
+      "score": {
+        "case_id": "c30-06",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-07",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What is the average star rating of our products in each category?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_rating",
+            "group_by": [
+              "category"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What is the average star rating of our products in each category?",
+      "status": "answered",
+      "answer": "**Average star rating by product category**\n\n- Decor: 3.7021276595744683\u202f\u2605 [D1]\n- Furniture: 3.4915254237288136\u202f\u2605 [D1]\n- Kitchen: 3.8936170212765955\u202f\u2605 [D1]\n- Lighting: 4.071428571428571\u202f\u2605 [D1]\n- Textiles: 3.875\u202f\u2605 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_rating",
+          "description": "average_rating; by category",
+          "rows": [
+            {
+              "category": "Decor",
+              "average_rating": 3.7021276595744683
+            },
+            {
+              "category": "Furniture",
+              "average_rating": 3.4915254237288136
+            },
+            {
+              "category": "Kitchen",
+              "average_rating": 3.8936170212765955
+            },
+            {
+              "category": "Lighting",
+              "average_rating": 4.071428571428571
+            },
+            {
+              "category": "Textiles",
+              "average_rating": 3.875
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "review-moderation-policy",
+          "version": 1,
+          "heading": "Publishing"
+        },
+        {
+          "id": "C2",
+          "source": "review-moderation-policy",
+          "version": 1,
+          "heading": "Verified purchase"
+        },
+        {
+          "id": "C3",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Performance review"
+        },
+        {
+          "id": "C4",
+          "source": "inventory-replenishment",
+          "version": 1,
+          "heading": "Discontinued products"
+        }
+      ],
+      "latency_ms": 1846,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 167
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3833,
+          "completion_tokens": 105,
+          "latency_ms": 976
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1036,
+          "completion_tokens": 139,
+          "latency_ms": 580
+        }
+      ],
+      "run_id": "ad4440c8-6ffe-4b94-bf33-d1eb66e4fca8",
+      "score": {
+        "case_id": "c30-07",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-08",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What sales revenue did the general ledger record for March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "accounting_revenue",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ],
+        "notes": "Asked for the ledger explicitly, so ledger revenue, not net sales."
+      },
+      "standalone_question": "What sales revenue did the general ledger record for March 2026?",
+      "status": "answered",
+      "answer": "The general ledger recorded **\u20ac19,924.22** in sales revenue for March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "accounting_revenue",
+          "description": "accounting_revenue; where account_name = Sales revenue; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "accounting_revenue": 19924.22
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "chart-of-accounts",
+          "version": 1,
+          "heading": "Costs"
+        },
+        {
+          "id": "C2",
+          "source": "finance-faq",
+          "version": 1,
+          "heading": "When is the month closed?"
+        },
+        {
+          "id": "C3",
+          "source": "chart-of-accounts",
+          "version": 1,
+          "heading": "Revenue"
+        },
+        {
+          "id": "C4",
+          "source": "finance-faq",
+          "version": 1,
+          "heading": "Which revenue figure do I quote?"
+        },
+        {
+          "id": "C5",
+          "source": "gift-card-accounting",
+          "version": 1,
+          "heading": "Breakage"
+        },
+        {
+          "id": "C6",
+          "source": "month-end-close",
+          "version": 1,
+          "heading": "Introduction"
+        }
+      ],
+      "latency_ms": 3705,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 204
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4658,
+          "completion_tokens": 183,
+          "latency_ms": 2701
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1100,
+          "completion_tokens": 80,
+          "latency_ms": 527
+        }
+      ],
+      "run_id": "67c07eda-852a-48fc-af0c-3c5769917e4f",
+      "score": {
+        "case_id": "c30-08",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-09",
+      "category": "calculation",
+      "persona": "finance",
+      "question": "How much overtime did we pay in February 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "overtime_pay",
+            "filters": {
+              "month": [
+                "2026-02"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How much overtime did we pay in February 2026?",
+      "status": "answered",
+      "answer": "We paid \u20ac1,822.50 in overtime for February\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "overtime_pay",
+          "description": "overtime_pay; from 2026-02-01 up to (not including) 2026-03-01",
+          "rows": [
+            {
+              "overtime_pay": 1822.5
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1583,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 169
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3966,
+          "completion_tokens": 116,
+          "latency_ms": 870
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 641,
+          "completion_tokens": 75,
+          "latency_ms": 445
+        }
+      ],
+      "run_id": "c211240e-4019-4d6f-b45b-23515ba51136",
+      "score": {
+        "case_id": "c30-09",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-10",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many stock transfers from the distribution centres were requested in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "transfer_count",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many stock transfers from the distribution centres were requested in March 2026?",
+      "status": "answered",
+      "answer": "**42** stock transfers were requested in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "transfer_count",
+          "description": "transfer_count; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "transfer_count": 42
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1640,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 183
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4012,
+          "completion_tokens": 119,
+          "latency_ms": 916
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 636,
+          "completion_tokens": 46,
+          "latency_ms": 456
+        }
+      ],
+      "run_id": "e55438ff-dd9f-4c37-ba63-87121da89d62",
+      "score": {
+        "case_id": "c30-10",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-11",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many customers have agreed to receive marketing emails?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "opted_in_customer_count"
+          }
+        ]
+      },
+      "standalone_question": "How many customers have agreed to receive marketing emails?",
+      "status": "answered",
+      "answer": "**142 customers** have agreed to receive marketing emails. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "opted_in_customer_count",
+          "description": "opted_in_customer_count",
+          "rows": [
+            {
+              "opted_in_customer_count": 142
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2291,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 170
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4025,
+          "completion_tokens": 88,
+          "latency_ms": 1437
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 624,
+          "completion_tokens": 46,
+          "latency_ms": 399
+        }
+      ],
+      "run_id": "bbbe055f-b5ab-40ce-a914-e6e25520e695",
+      "score": {
+        "case_id": "c30-11",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-12",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How much revenue did the ad platforms attribute to each campaign?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "attributed_revenue",
+            "group_by": [
+              "campaign_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How much revenue did the ad platforms attribute to each campaign?",
+      "status": "answered",
+      "answer": "**Attributed revenue by campaign**\n\n- Brand search: \u20ac23,552.64 [D1]\n- France launch: \u20ac13,207.56 [D1]\n- Furniture showcase: \u20ac7,066.20 [D1]\n- Spring textiles: \u20ac5,042.28 [D1]\n- Kitchen essentials: \u20ac4,100.40 [D1]\n- Winter lighting: \u20ac2,427.00 [D1]\n- Spring textiles social: \u20ac1,579.08 [D1]\n- New year refresh: \u20ac1,520.40 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "attributed_revenue",
+          "description": "attributed_revenue; by campaign_name",
+          "rows": [
+            {
+              "campaign_name": "Brand search",
+              "attributed_revenue": 23552.64
+            },
+            {
+              "campaign_name": "France launch",
+              "attributed_revenue": 13207.56
+            },
+            {
+              "campaign_name": "Furniture showcase",
+              "attributed_revenue": 7066.2
+            },
+            {
+              "campaign_name": "Spring textiles",
+              "attributed_revenue": 5042.28
+            },
+            {
+              "campaign_name": "Kitchen essentials",
+              "attributed_revenue": 4100.4
+            },
+            {
+              "campaign_name": "Winter lighting",
+              "attributed_revenue": 2427.0
+            },
+            {
+              "campaign_name": "Spring textiles social",
+              "attributed_revenue": 1579.08
+            },
+            {
+              "campaign_name": "New year refresh",
+              "attributed_revenue": 1520.4
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 11399,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 186
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4539,
+          "completion_tokens": 88,
+          "latency_ms": 10021
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 787,
+          "completion_tokens": 164,
+          "latency_ms": 998
+        }
+      ],
+      "run_id": "cdab430b-f9aa-4e8f-81bb-01634e5e941c",
+      "score": {
+        "case_id": "c30-12",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-13",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What online revenue did web analytics track for DE Online in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "online_revenue",
+            "filters": {
+              "month": [
+                "2026-03"
+              ],
+              "store_name": [
+                "DE Online"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "What online revenue did web analytics track for DE Online in March 2026?",
+      "status": "unanswerable",
+      "answer": "I couldn't find \u201cDE Online\u201d in web_sessions_daily (store id), so I can't answer that.",
+      "notes": [],
+      "options": [],
+      "evidence": [],
+      "passages": [],
+      "latency_ms": 4574,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 224
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 4329,
+          "completion_tokens": 164,
+          "latency_ms": 1082
+        }
+      ],
+      "run_id": "edaf4bd7-bdaf-416a-957d-e4777168098d",
+      "score": {
+        "case_id": "c30-13",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": false,
+        "data_ok": false,
+        "verified": null,
+        "citations_ok": null,
+        "notes": [
+          "expected 'answer', got status 'unanswerable'",
+          "expected online_revenue (1 rows) not matched; got []"
+        ],
+        "passed": false
+      }
+    },
+    {
+      "id": "c30-14",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many price changes were made in each month?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "price_change_count",
+            "group_by": [
+              "month"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How many price changes were made in each month?",
+      "status": "answered",
+      "answer": "- January\u202f2026: 2 price changes [D1]\n- February\u202f2026: 5 price changes [D1]\n- March\u202f2026: 2 price changes [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "price_change_count",
+          "description": "price_change_count; by month; from 2026-01-01 up to (not including) 2026-04-01; top 50",
+          "rows": [
+            {
+              "month": "2026-01",
+              "price_change_count": 2
+            },
+            {
+              "month": "2026-02",
+              "price_change_count": 5
+            },
+            {
+              "month": "2026-03",
+              "price_change_count": 2
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 9473,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 172
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3698,
+          "completion_tokens": 148,
+          "latency_ms": 8094
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 685,
+          "completion_tokens": 80,
+          "latency_ms": 962
+        }
+      ],
+      "run_id": "608a2209-a54e-411b-b6b7-61e1ccc4832e",
+      "score": {
+        "case_id": "c30-14",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c30-15",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What is the web shop conversion rate by device?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "conversion_rate",
+            "group_by": [
+              "device"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What is the web shop conversion rate by device?",
+      "status": "answered",
+      "answer": "**Web shop conversion rate by device**\n\n- Desktop: 0.009195944352746994\u202f[ D1 ]\n- Mobile: 0.010829694323144104\u202f[ D1 ]\n- Tablet: 0.009530791788856305\u202f[ D1 ]\n\n*Conversion rate is defined as web orders divided by sessions*\u202f[ C1 ]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "conversion_rate",
+          "description": "conversion_rate; by device",
+          "rows": [
+            {
+              "device": "desktop",
+              "conversion_rate": 0.009195944352746994
+            },
+            {
+              "device": "mobile",
+              "conversion_rate": 0.010829694323144104
+            },
+            {
+              "device": "tablet",
+              "conversion_rate": 0.009530791788856305
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "web-analytics-definitions",
+          "version": 1,
+          "heading": "Conversion rate"
+        },
+        {
+          "id": "C2",
+          "source": "web-analytics-definitions",
+          "version": 1,
+          "heading": "Sessions and users"
+        },
+        {
+          "id": "C3",
+          "source": "web-analytics-definitions",
+          "version": 1,
+          "heading": "Online revenue"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Introduction"
+        }
+      ],
+      "latency_ms": 33516,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 188
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3955,
+          "completion_tokens": 141,
+          "latency_ms": 892
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 162
+        },
+        {
+          "purpose": "answer",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 708
+        },
+        {
+          "purpose": "answer",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 15938
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 980,
+          "completion_tokens": 162,
+          "latency_ms": 795
+        },
+        {
+          "purpose": "answer_retry",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1026,
+          "completion_tokens": 137,
+          "latency_ms": 619
+        }
+      ],
+      "run_id": "84a3e1f8-89f3-40bd-87bf-aaadc5376582",
+      "score": {
+        "case_id": "c30-15",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-01",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What is our Net Promoter Score?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "net_promoter_score"
+          }
+        ],
+        "notes": "NPS, not CSAT or an average score."
+      },
+      "standalone_question": "What is our Net Promoter Score?",
+      "status": "answered",
+      "answer": "**Net Promoter Score:** 0.2\u202f[ D1 ][ C1 ]\n\n- The score is defined as the percentage of promoters minus the percentage of detractors, expressed as a fraction\u202f[ C1 ].",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "net_promoter_score",
+          "description": "net_promoter_score",
+          "rows": [
+            {
+              "net_promoter_score": 0.2
+            }
+          ]
+        },
+        {
+          "metric": "promoter_count",
+          "description": "promoter_count",
+          "rows": [
+            {
+              "promoter_count": 30
+            }
+          ]
+        },
+        {
+          "metric": "detractor_count",
+          "description": "detractor_count",
+          "rows": [
+            {
+              "detractor_count": 16
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "nps-methodology",
+          "version": 1,
+          "heading": "Calculation"
+        },
+        {
+          "id": "C2",
+          "source": "nps-methodology",
+          "version": 1,
+          "heading": "Question"
+        },
+        {
+          "id": "C3",
+          "source": "nps-methodology",
+          "version": 1,
+          "heading": "Not to be confused with"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "Net sales"
+        }
+      ],
+      "latency_ms": 3491,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 177
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4074,
+          "completion_tokens": 168,
+          "latency_ms": 1168
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1104,
+          "completion_tokens": 119,
+          "latency_ms": 633
+        },
+        {
+          "purpose": "answer_retry",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1138,
+          "completion_tokens": 222,
+          "latency_ms": 1297
+        }
+      ],
+      "run_id": "b18eee7e-3207-457d-b6ca-a98064b27bbe",
+      "score": {
+        "case_id": "c50-01",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-02",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What was the email open rate for each campaign?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "email_open_rate",
+            "group_by": [
+              "campaign_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What was the email open rate for each campaign?",
+      "status": "answered",
+      "answer": "- New year refresh: 0.333984375 (opens divided by emails delivered) [D1]\n- Spring textiles: 0.26666666666666666 (opens divided by emails delivered) [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "email_open_rate",
+          "description": "email_open_rate; by campaign_name",
+          "rows": [
+            {
+              "campaign_name": "New year refresh",
+              "email_open_rate": 0.333984375
+            },
+            {
+              "campaign_name": "Spring textiles",
+              "email_open_rate": 0.26666666666666666
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "email-marketing-standards",
+          "version": 1,
+          "heading": "Frequency"
+        },
+        {
+          "id": "C2",
+          "source": "email-marketing-standards",
+          "version": 1,
+          "heading": "Unsubscribe"
+        },
+        {
+          "id": "C3",
+          "source": "customer-data-protection",
+          "version": 1,
+          "heading": "Marketing consent"
+        },
+        {
+          "id": "C4",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Response time targets"
+        }
+      ],
+      "latency_ms": 10098,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 181
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3973,
+          "completion_tokens": 105,
+          "latency_ms": 8810
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 966,
+          "completion_tokens": 100,
+          "latency_ms": 897
+        }
+      ],
+      "run_id": "63050d78-9272-4038-800a-c10d4f19b32f",
+      "score": {
+        "case_id": "c50-02",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-03",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many searches on the web shops found nothing in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "zero_result_searches",
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many searches on the web shops found nothing in April 2026?",
+      "status": "answered",
+      "answer": "**2465** searches on the web shops found nothing in April\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "zero_result_searches",
+          "description": "zero_result_searches; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "zero_result_searches": 2465.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2675,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 171
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3700,
+          "completion_tokens": 130,
+          "latency_ms": 1810
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 651,
+          "completion_tokens": 62,
+          "latency_ms": 601
+        }
+      ],
+      "run_id": "62b24bc6-8d26-410b-90c8-58b458ac7631",
+      "score": {
+        "case_id": "c50-03",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-04",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "How much do we still owe customers on unused gift cards?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "gift_card_liability"
+          }
+        ]
+      },
+      "standalone_question": "How much do we still owe customers on unused gift cards?",
+      "status": "answered",
+      "answer": "We still owe customers \u20ac8,977.55 on unused gift cards. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "gift_card_liability",
+          "description": "gift_card_liability",
+          "rows": [
+            {
+              "gift_card_liability": 8977.55
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2037,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 170
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4016,
+          "completion_tokens": 78,
+          "latency_ms": 1214
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 626,
+          "completion_tokens": 63,
+          "latency_ms": 510
+        }
+      ],
+      "run_id": "8f450184-b4e8-4713-8e57-af2998bbf024",
+      "score": {
+        "case_id": "c50-04",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-05",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many store incidents of each type were there?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "incident_count",
+            "group_by": [
+              "incident_type"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How many store incidents of each type were there?",
+      "status": "answered",
+      "answer": "- aggressive customer: 13 [D1]\n- damaged stock: 9 [D1]\n- fire alarm: 13 [D1]\n- slip or fall: 21 [D1]\n- theft: 17 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "incident_count",
+          "description": "incident_count; by incident_type",
+          "rows": [
+            {
+              "incident_type": "aggressive customer",
+              "incident_count": 13
+            },
+            {
+              "incident_type": "damaged stock",
+              "incident_count": 9
+            },
+            {
+              "incident_type": "fire alarm",
+              "incident_count": 13
+            },
+            {
+              "incident_type": "slip or fall",
+              "incident_count": 21
+            },
+            {
+              "incident_type": "theft",
+              "incident_count": 17
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1724,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 191
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4333,
+          "completion_tokens": 84,
+          "latency_ms": 901
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 684,
+          "completion_tokens": 85,
+          "latency_ms": 525
+        }
+      ],
+      "run_id": "98d61928-f7c4-41e5-b0b3-dbdf09dfc46c",
+      "score": {
+        "case_id": "c50-05",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-06",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What have store repairs cost so far this year?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "maintenance_cost"
+          }
+        ],
+        "notes": "Completed repairs; not the ledger's repairs account (Finance only anyway)."
+      },
+      "standalone_question": "What have store repairs cost so far this year?",
+      "status": "answered",
+      "answer": "Store repairs have cost \u20ac143,937.75 so far this year [D1].",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "maintenance_cost",
+          "description": "maintenance_cost; from 2026-01-01 up to (not including) 2026-12-31",
+          "rows": [
+            {
+              "maintenance_cost": 143937.75
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "maintenance-service-levels",
+          "version": 1,
+          "heading": "Costs"
+        },
+        {
+          "id": "C2",
+          "source": "maintenance-service-levels",
+          "version": 1,
+          "heading": "Priorities"
+        },
+        {
+          "id": "C3",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Customer satisfaction (CSAT)"
+        },
+        {
+          "id": "C4",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Priorities"
+        }
+      ],
+      "latency_ms": 9003,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 156
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3740,
+          "completion_tokens": 144,
+          "latency_ms": 804
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 148
+        },
+        {
+          "purpose": "answer",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 958,
+          "completion_tokens": 40,
+          "latency_ms": 1653
+        }
+      ],
+      "run_id": "eaab86e2-cec5-4d5e-99b1-e5ec6388e082",
+      "score": {
+        "case_id": "c50-06",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-07",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many store audits were failed?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "failed_audit_count"
+          }
+        ]
+      },
+      "standalone_question": "How many store audits were failed?",
+      "status": "answered",
+      "answer": "**14** store audits were failed. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "failed_audit_count",
+          "description": "failed_audit_count",
+          "rows": [
+            {
+              "failed_audit_count": 14
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2646,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 174
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4427,
+          "completion_tokens": 82,
+          "latency_ms": 1975
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 616,
+          "completion_tokens": 44,
+          "latency_ms": 376
+        }
+      ],
+      "run_id": "4ef6d7f2-29db-4e54-ac34-f7b878834ef5",
+      "score": {
+        "case_id": "c50-07",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-08",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many training courses are overdue?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "training_overdue"
+          }
+        ]
+      },
+      "standalone_question": "How many training courses are overdue?",
+      "status": "answered",
+      "answer": "There are **21** training courses overdue. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "training_overdue",
+          "description": "training_overdue",
+          "rows": [
+            {
+              "training_overdue": 21
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "mandatory-training-policy",
+          "version": 1,
+          "heading": "Overdue training"
+        },
+        {
+          "id": "C2",
+          "source": "mandatory-training-policy",
+          "version": 1,
+          "heading": "Mandatory courses"
+        },
+        {
+          "id": "C3",
+          "source": "new-starter-guide-customer-service-agent",
+          "version": 1,
+          "heading": "Mandatory training"
+        },
+        {
+          "id": "C4",
+          "source": "new-starter-guide-sales-associate",
+          "version": 1,
+          "heading": "Mandatory training"
+        }
+      ],
+      "latency_ms": 1880,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 180
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3482,
+          "completion_tokens": 92,
+          "latency_ms": 934
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 894,
+          "completion_tokens": 68,
+          "latency_ms": 612
+        }
+      ],
+      "run_id": "fb9ef0cb-0f57-4205-bb0a-281ca9990b29",
+      "score": {
+        "case_id": "c50-08",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-09",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "How many job vacancies are still open?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "open_vacancy_count"
+          }
+        ],
+        "notes": "Vacancies, not headcount."
+      },
+      "standalone_question": "How many job vacancies are still open?",
+      "status": "answered",
+      "answer": "**7** job vacancies are still open. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "open_vacancy_count",
+          "description": "open_vacancy_count",
+          "rows": [
+            {
+              "open_vacancy_count": 7
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1745,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 159
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3665,
+          "completion_tokens": 66,
+          "latency_ms": 1033
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 618,
+          "completion_tokens": 62,
+          "latency_ms": 433
+        }
+      ],
+      "run_id": "d4b13882-5b75-4b60-9b6d-5f30d3d1900a",
+      "score": {
+        "case_id": "c50-09",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-10",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "How much do we still owe suppliers on their invoices?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "unpaid_invoice_amount"
+          }
+        ]
+      },
+      "standalone_question": "How much do we still owe suppliers on their invoices?",
+      "status": "answered",
+      "answer": "We still owe \u20ac12,362.46 in unpaid supplier invoices. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "unpaid_invoice_amount",
+          "description": "unpaid_invoice_amount",
+          "rows": [
+            {
+              "unpaid_invoice_amount": 12362.46
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Payment terms"
+        },
+        {
+          "id": "C2",
+          "source": "supplier-invoice-approval",
+          "version": 1,
+          "heading": "Disputes"
+        },
+        {
+          "id": "C3",
+          "source": "supplier-agreement-lumen-works",
+          "version": 1,
+          "heading": "Payment"
+        },
+        {
+          "id": "C4",
+          "source": "supplier-invoice-approval",
+          "version": 1,
+          "heading": "Three-way match"
+        },
+        {
+          "id": "C5",
+          "source": "supplier-agreement-frame-republic",
+          "version": 1,
+          "heading": "Payment"
+        },
+        {
+          "id": "C6",
+          "source": "supplier-agreement-ferro-kitchenware",
+          "version": 1,
+          "heading": "Payment"
+        }
+      ],
+      "latency_ms": 2284,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 179
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4093,
+          "completion_tokens": 105,
+          "latency_ms": 1567
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1035,
+          "completion_tokens": 68,
+          "latency_ms": 415
+        }
+      ],
+      "run_id": "f6adb663-d2b4-4f27-b049-3d5b44d5ced5",
+      "score": {
+        "case_id": "c50-10",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-11",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What value of employee expense claims was approved in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "expenses_approved",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "What value of employee expense claims was approved in March 2026?",
+      "status": "answered",
+      "answer": "The approved employee expense claims for March\u202f2026 total **\u20ac10,322.23**. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "expenses_approved",
+          "description": "expenses_approved; where approved = true; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "expenses_approved": 10322.23
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "expense-policy",
+          "version": 2,
+          "heading": "Claims"
+        },
+        {
+          "id": "C2",
+          "source": "expense-policy",
+          "version": 2,
+          "heading": "Limits"
+        },
+        {
+          "id": "C3",
+          "source": "returns-refund-policy",
+          "version": 2,
+          "heading": "Introduction"
+        },
+        {
+          "id": "C4",
+          "source": "returns-refund-policy",
+          "version": 2,
+          "heading": "Partial returns"
+        }
+      ],
+      "latency_ms": 2186,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 168
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3767,
+          "completion_tokens": 172,
+          "latency_ms": 1252
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 940,
+          "completion_tokens": 80,
+          "latency_ms": 641
+        }
+      ],
+      "run_id": "4a6be591-eabd-4ec6-87f5-f966572579b0",
+      "score": {
+        "case_id": "c50-11",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-12",
+      "category": "table_choice",
+      "persona": "finance",
+      "question": "What was the value of returned stock we had to write off?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "write_off_value"
+          }
+        ],
+        "notes": "Stock written off after inspection; not refunds paid."
+      },
+      "standalone_question": "What was the value of returned stock we had to write off?",
+      "status": "answered",
+      "answer": "The value of returned stock written off was \u20ac1,861.90. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "write_off_value",
+          "description": "write_off_value",
+          "rows": [
+            {
+              "write_off_value": 1861.9
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 3415,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 163
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3918,
+          "completion_tokens": 71,
+          "latency_ms": 2494
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 622,
+          "completion_tokens": 74,
+          "latency_ms": 647
+        }
+      ],
+      "run_id": "258f738f-6c02-4ebe-924f-57d47d0a9bd4",
+      "score": {
+        "case_id": "c50-12",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-13",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What was each store's energy bill in January 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "energy_cost",
+            "group_by": [
+              "store_name"
+            ],
+            "filters": {
+              "month": [
+                "2026-01"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "What was each store's energy bill in January 2026?",
+      "status": "answered",
+      "answer": "**Energy bills for January\u202f2026**\n\n- Amsterdam Store: \u20ac5,702.31 [D1]\n- Berlin Store: \u20ac4,216.41 [D1]\n- Dublin Store: \u20ac5,250.06 [D1]\n- London Flagship: \u20ac5,855.13 [D1]\n- Madrid Store: \u20ac3,798.45 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "energy_cost",
+          "description": "energy_cost; by store_name; from 2026-01-01 up to (not including) 2026-02-01",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "energy_cost": 5702.31
+            },
+            {
+              "store_name": "Berlin Store",
+              "energy_cost": 4216.41
+            },
+            {
+              "store_name": "Dublin Store",
+              "energy_cost": 5250.06
+            },
+            {
+              "store_name": "London Flagship",
+              "energy_cost": 5855.13
+            },
+            {
+              "store_name": "Madrid Store",
+              "energy_cost": 3798.45
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "energy-and-sustainability-policy",
+          "version": 1,
+          "heading": "In store"
+        },
+        {
+          "id": "C2",
+          "source": "energy-and-sustainability-policy",
+          "version": 1,
+          "heading": "Targets"
+        },
+        {
+          "id": "C3",
+          "source": "returns-refund-policy",
+          "version": 2,
+          "heading": "Introduction"
+        },
+        {
+          "id": "C4",
+          "source": "category-guide-furniture",
+          "version": 1,
+          "heading": "Care advice for customers"
+        }
+      ],
+      "latency_ms": 2787,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 187
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4400,
+          "completion_tokens": 147,
+          "latency_ms": 1280
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1030,
+          "completion_tokens": 131,
+          "latency_ms": 1222
+        }
+      ],
+      "run_id": "44ae4fed-cbb3-40b8-80d5-d78adad24ec0",
+      "score": {
+        "case_id": "c50-13",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-14",
+      "category": "table_choice",
+      "persona": "operations",
+      "question": "What was the average staff engagement score in the April 2026 survey?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_engagement",
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ],
+        "notes": "Employees, not customers."
+      },
+      "standalone_question": "What was the average staff engagement score in the April 2026 survey?",
+      "status": "answered",
+      "answer": "The average staff engagement score in the April\u202f2026 survey was **3.6** [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_engagement",
+          "description": "average_engagement; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "average_engagement": 3.6
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "staff-survey-guide",
+          "version": 1,
+          "heading": "When"
+        },
+        {
+          "id": "C2",
+          "source": "staff-survey-guide",
+          "version": 1,
+          "heading": "Scores"
+        },
+        {
+          "id": "C3",
+          "source": "nps-methodology",
+          "version": 1,
+          "heading": "Not to be confused with"
+        },
+        {
+          "id": "C4",
+          "source": "web-shop-guide-de-online",
+          "version": 1,
+          "heading": "Customer contact"
+        }
+      ],
+      "latency_ms": 9500,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 173
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4218,
+          "completion_tokens": 138,
+          "latency_ms": 8619
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 946,
+          "completion_tokens": 65,
+          "latency_ms": 522
+        }
+      ],
+      "run_id": "882c3f1f-c771-4436-a19e-7c2172e6384f",
+      "score": {
+        "case_id": "c50-14",
+        "category": "table_choice",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-15",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many times was the Oak Coffee Table's product page viewed in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "page_views",
+            "filters": {
+              "month": [
+                "2026-03"
+              ],
+              "product_name": [
+                "Oak Coffee Table"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many times was the Oak Coffee Table's product page viewed in March 2026?",
+      "status": "answered",
+      "answer": "The Oak Coffee Table\u2019s product page was viewed **370** times in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "page_views",
+          "description": "page_views; where product_name = Oak Coffee Table; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "page_views": 370.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 13860,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 165
+        },
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3595,
+          "completion_tokens": 191,
+          "latency_ms": 940
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 164
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 651,
+          "completion_tokens": 63,
+          "latency_ms": 473
+        }
+      ],
+      "run_id": "137ff04c-adfe-4184-b33c-613f9ab47990",
+      "score": {
+        "case_id": "c50-15",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "c50-16",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many members does the loyalty programme have?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "member_count"
+          }
+        ]
+      },
+      "standalone_question": "How many members does the loyalty programme have?",
+      "status": "answered",
+      "answer": "The loyalty programme has **63 members**. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "member_count",
+          "description": "member_count",
+          "rows": [
+            {
+              "member_count": 63
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2034,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 191
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4013,
+          "completion_tokens": 73,
+          "latency_ms": 1143
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 609,
+          "completion_tokens": 43,
+          "latency_ms": 568
+        }
+      ],
+      "run_id": "2ff47797-6df0-4af6-8460-c2bc9c0d9857",
+      "score": {
+        "case_id": "c50-16",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    }
+  ],
+  "scores": [
+    {
+      "case_id": "c4-01",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-02",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-03",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-04",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-05",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-06",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-07",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c4-08",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-01",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-02",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-03",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-04",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-05",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": false,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [
+        "expected headcount (1 rows) not matched; got [('headcount', 0)]"
+      ],
+      "passed": false
+    },
+    {
+      "case_id": "c15-06",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-07",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c15-08",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-01",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-02",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-03",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-04",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-05",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-06",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-07",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-08",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-09",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-10",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-11",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-12",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-13",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": false,
+      "data_ok": false,
+      "verified": null,
+      "citations_ok": null,
+      "notes": [
+        "expected 'answer', got status 'unanswerable'",
+        "expected online_revenue (1 rows) not matched; got []"
+      ],
+      "passed": false
+    },
+    {
+      "case_id": "c30-14",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c30-15",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-01",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-02",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-03",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-04",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-05",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-06",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-07",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-08",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-09",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-10",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-11",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-12",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-13",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-14",
+      "category": "table_choice",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-15",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "c50-16",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "summary": {
+    "overall": {
+      "scored": 47,
+      "passed": 45
+    },
+    "categories": {
+      "calculation": {
+        "cases": 18,
+        "scored": 18,
+        "passed": 18,
+        "behaviour_ok": 18,
+        "data_checked": 18,
+        "data_ok": 18,
+        "citations_checked": 0,
+        "citations_ok": 0,
+        "not_scored_reason": null
+      },
+      "table_choice": {
+        "cases": 29,
+        "scored": 29,
+        "passed": 27,
+        "behaviour_ok": 28,
+        "data_checked": 29,
+        "data_ok": 27,
+        "citations_checked": 0,
+        "citations_ok": 0,
+        "not_scored_reason": null
+      }
+    },
+    "answers_verified": 46,
+    "answers_fallback": 0,
+    "latency_ms": {
+      "p50": 3491,
+      "p95": 13860
+    },
+    "tokens_per_question": {
+      "p50": 5041,
+      "max": 6825
+    },
+    "successful_calls_by_provider": {
+      "gemini": 40,
+      "groq": 55
+    },
+    "failed_calls_by_status": {
+      "error": 57
+    }
+  }
+}

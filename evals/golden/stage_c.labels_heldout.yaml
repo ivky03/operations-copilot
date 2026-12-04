@@ -1,0 +1,150 @@
+# Held-out "one result per thing" questions: Stage C. Synthetic.
+#
+# Written on 2026-12-03, BEFORE the planner change they test (planner-v7: break results down by
+# a thing's name, not its id). That change was made because 3 of the 47 stage_c.yaml cases
+# (c30-12, c50-02, c50-13) grouped by campaign_id / store_id instead of a name. Those 3 cases
+# are what the change was designed on, so they can't show it generalises. These questions can:
+# they use other tables, other entities (staff, suppliers, products) and other
+# wording, and they were not used to write the prompt rule.
+#
+# l-11 to l-13 are controls: a breakdown by an ordinary column, one where the person asks for
+# ids, and a single total. A rule that over-reaches would break them.
+#
+# Don't tune the planner on this set. If it is ever used for tuning, write a new held-out set
+# and say so. Numbers come from the independent pandas oracle:
+#   uv run python -m evals.build_expected stage_c.labels_heldout
+version: 1
+dataset: stage_c
+reference_date: "2026-04-30"
+
+cases:
+  - id: l-01
+    category: calculation
+    persona: operations
+    tables: [store_footfall_daily, stores]
+    question: How many people came into each shop in March 2026?
+    expected:
+      answer: answer
+      data:
+        - {metric: visitors, group_by: [store_name], filters: {month: ["2026-03"]}}
+
+  - id: l-02
+    category: calculation
+    persona: finance
+    tables: [supplier_invoices, suppliers]
+    question: How much do we still owe each supplier?
+    expected:
+      answer: answer
+      data:
+        - {metric: unpaid_invoice_amount, group_by: [supplier_name]}
+
+  - id: l-03
+    category: calculation
+    persona: operations
+    tables: [maintenance_requests, stores]
+    question: How much did repairs cost at each store in Q1 2026?
+    expected:
+      answer: answer
+      data:
+        - {metric: maintenance_cost, group_by: [store_name], filters: {month: ["2026-01", "2026-02", "2026-03"]}}
+
+  - id: l-04
+    category: calculation
+    persona: operations
+    tables: [store_audits, stores]
+    question: How many audits has every store failed?
+    expected:
+      answer: answer
+      data:
+        - {metric: failed_audit_count, group_by: [store_name]}
+
+  - id: l-05
+    category: calculation
+    persona: operations
+    tables: [shifts, staff]
+    question: How many times has each member of staff been off sick?
+    expected:
+      answer: answer
+      data:
+        - {metric: sick_shift_count, group_by: [display_name]}
+
+  - id: l-06
+    category: calculation
+    persona: operations
+    tables: [product_page_views, products]
+    question: How often was each product's page looked at online?
+    expected:
+      answer: answer
+      data:
+        - {metric: page_views, group_by: [product_name]}
+
+  - id: l-07
+    category: calculation
+    persona: operations
+    tables: [product_reviews, products]
+    question: What star rating does each product get on average?
+    expected:
+      answer: answer
+      data:
+        - {metric: average_rating, group_by: [product_name]}
+
+  - id: l-08
+    category: calculation
+    persona: operations
+    tables: [store_incidents, stores]
+    question: How many incidents has each branch had?
+    expected:
+      answer: answer
+      data:
+        - {metric: incident_count, group_by: [store_name]}
+
+  - id: l-09
+    category: calculation
+    persona: operations
+    tables: [campaign_spend_daily, marketing_campaigns]
+    question: What did we spend on advertising per campaign in March 2026?
+    expected:
+      answer: answer
+      data:
+        - {metric: media_spend, group_by: [campaign_name], filters: {month: ["2026-03"]}}
+
+  - id: l-10
+    category: calculation
+    persona: finance
+    tables: [product_costs, suppliers]
+    question: What is the average landed cost of goods from each supplier?
+    expected:
+      answer: answer
+      data:
+        - {metric: average_landed_cost, group_by: [supplier_name]}
+
+  # ------------------------------------------------------------------------------ controls
+  - id: l-11
+    category: calculation
+    persona: operations
+    tables: [store_footfall_daily, stores]
+    question: How many visitors did we get in each region in April 2026?
+    expected:
+      answer: answer
+      data:
+        - {metric: visitors, group_by: [region], filters: {month: ["2026-04"]}}
+
+  - id: l-12
+    category: calculation
+    persona: operations
+    tables: [store_footfall_daily]
+    question: Give me April 2026 visitor numbers by store ID.
+    expected:
+      answer: answer
+      data:
+        - {metric: visitors, group_by: [store_id], filters: {month: ["2026-04"]}}
+
+  - id: l-13
+    category: calculation
+    persona: operations
+    tables: [store_footfall_daily]
+    question: How many visitors did we get in total in March 2026?
+    expected:
+      answer: answer
+      data:
+        - {metric: visitors, filters: {month: ["2026-03"]}}

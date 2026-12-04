@@ -14,7 +14,7 @@ from app.answer.context import SchemaContext
 from app.llm.client import CallRecord, LLMClient
 from app.query.plan import QueryPlan
 
-PROMPT_VERSION = "planner-v6"
+PROMPT_VERSION = "planner-v7"
 
 
 class AnswerPlan(BaseModel):
@@ -83,6 +83,10 @@ Rules:
   drove the result.
 - "Q1" means January to March. "Last month" and "this month" are relative to the end of the
   data's date range, given below.
+- "Each store", "per campaign", "for every supplier" and the like: group by the thing's NAME
+  column (e.g. `store_name`, `campaign_name`, `supplier_name`), found on the linked dataset.
+  Id columns (e.g. `store_id`, `campaign_id`) are codes people can't read: group by one only
+  when the question asks for ids or codes.
 - Never invent metric or column names. If no listed metric fits, use "unanswerable".
 - If the question mixes numbers with a policy or explanation (e.g. "how much did X total, and
   what is the rule for Y?", "why is there no data for Z in February?"), use kind "data" with

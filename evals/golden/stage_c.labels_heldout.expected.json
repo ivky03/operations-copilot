@@ -1,0 +1,658 @@
+{
+  "l-01": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-03"
+          ]
+        },
+        "group_by": [
+          "store_name"
+        ],
+        "metric": "visitors"
+      },
+      "rows": [
+        {
+          "store_name": "Amsterdam Store",
+          "visitors": 1220
+        },
+        {
+          "store_name": "Berlin Store",
+          "visitors": 1338
+        },
+        {
+          "store_name": "Dublin Store",
+          "visitors": 1039
+        },
+        {
+          "store_name": "London Flagship",
+          "visitors": 2434
+        },
+        {
+          "store_name": "Madrid Store",
+          "visitors": 1011
+        }
+      ]
+    }
+  ],
+  "l-02": [
+    {
+      "query": {
+        "group_by": [
+          "supplier_name"
+        ],
+        "metric": "unpaid_invoice_amount"
+      },
+      "rows": [
+        {
+          "supplier_name": "Clay & Glass Studio",
+          "unpaid_invoice_amount": 2624.64
+        },
+        {
+          "supplier_name": "Ferro Kitchenware",
+          "unpaid_invoice_amount": 2488.02
+        },
+        {
+          "supplier_name": "Lumen Works",
+          "unpaid_invoice_amount": 2448.84
+        },
+        {
+          "supplier_name": "Oakhaus Furniture",
+          "unpaid_invoice_amount": 1367.72
+        },
+        {
+          "supplier_name": "Porto Linen Co.",
+          "unpaid_invoice_amount": 3433.24
+        }
+      ]
+    }
+  ],
+  "l-03": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-01",
+            "2026-02",
+            "2026-03"
+          ]
+        },
+        "group_by": [
+          "store_name"
+        ],
+        "metric": "maintenance_cost"
+      },
+      "rows": [
+        {
+          "maintenance_cost": 20285.07,
+          "store_name": "Amsterdam Store"
+        },
+        {
+          "maintenance_cost": 29965.01,
+          "store_name": "Berlin Store"
+        },
+        {
+          "maintenance_cost": 33237.22,
+          "store_name": "Dublin Store"
+        },
+        {
+          "maintenance_cost": 20425.57,
+          "store_name": "London Flagship"
+        },
+        {
+          "maintenance_cost": 20729.49,
+          "store_name": "Madrid Store"
+        }
+      ]
+    }
+  ],
+  "l-04": [
+    {
+      "query": {
+        "group_by": [
+          "store_name"
+        ],
+        "metric": "failed_audit_count"
+      },
+      "rows": [
+        {
+          "failed_audit_count": 2,
+          "store_name": "Amsterdam Store"
+        },
+        {
+          "failed_audit_count": 6,
+          "store_name": "Berlin Store"
+        },
+        {
+          "failed_audit_count": 1,
+          "store_name": "London Flagship"
+        },
+        {
+          "failed_audit_count": 5,
+          "store_name": "Madrid Store"
+        }
+      ]
+    }
+  ],
+  "l-05": [
+    {
+      "query": {
+        "group_by": [
+          "display_name"
+        ],
+        "metric": "sick_shift_count"
+      },
+      "rows": [
+        {
+          "display_name": "Aiden F.",
+          "sick_shift_count": 3
+        },
+        {
+          "display_name": "Ana B.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Ben V.",
+          "sick_shift_count": 6
+        },
+        {
+          "display_name": "Carla Y.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Cian C.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Dev V.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Dora Z.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Emil Q.",
+          "sick_shift_count": 5
+        },
+        {
+          "display_name": "Finn I.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Greta M.",
+          "sick_shift_count": 5
+        },
+        {
+          "display_name": "Hugo H.",
+          "sick_shift_count": 4
+        },
+        {
+          "display_name": "Ines F.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Ivo I.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Jonas Q.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Liam D.",
+          "sick_shift_count": 4
+        },
+        {
+          "display_name": "Maya X.",
+          "sick_shift_count": 3
+        },
+        {
+          "display_name": "Nico P.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Olga V.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Pablo D.",
+          "sick_shift_count": 4
+        },
+        {
+          "display_name": "Quinn N.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Rosa F.",
+          "sick_shift_count": 3
+        },
+        {
+          "display_name": "Sven S.",
+          "sick_shift_count": 4
+        },
+        {
+          "display_name": "Tara C.",
+          "sick_shift_count": 2
+        },
+        {
+          "display_name": "Umar E.",
+          "sick_shift_count": 1
+        },
+        {
+          "display_name": "Vera W.",
+          "sick_shift_count": 3
+        },
+        {
+          "display_name": "Xenia B.",
+          "sick_shift_count": 6
+        },
+        {
+          "display_name": "Yusuf R.",
+          "sick_shift_count": 5
+        }
+      ]
+    }
+  ],
+  "l-06": [
+    {
+      "query": {
+        "group_by": [
+          "product_name"
+        ],
+        "metric": "page_views"
+      },
+      "rows": [
+        {
+          "page_views": 1348,
+          "product_name": "Blue Desk Lamp"
+        },
+        {
+          "page_views": 1348,
+          "product_name": "Brass Floor Lamp"
+        },
+        {
+          "page_views": 1356,
+          "product_name": "Cast Iron Skillet"
+        },
+        {
+          "page_views": 1407,
+          "product_name": "Ceramic Planter"
+        },
+        {
+          "page_views": 1320,
+          "product_name": "Cotton Bath Towel"
+        },
+        {
+          "page_views": 1320,
+          "product_name": "Desk Lamp Shade"
+        },
+        {
+          "page_views": 1361,
+          "product_name": "Enamel Kettle"
+        },
+        {
+          "page_views": 1344,
+          "product_name": "Framed Print"
+        },
+        {
+          "page_views": 1352,
+          "product_name": "Glass Storage Jar"
+        },
+        {
+          "page_views": 1368,
+          "product_name": "Glass Vase"
+        },
+        {
+          "page_views": 1353,
+          "product_name": "Jute Area Rug"
+        },
+        {
+          "page_views": 1344,
+          "product_name": "Linen Napkin Set"
+        },
+        {
+          "page_views": 1402,
+          "product_name": "Linen Throw"
+        },
+        {
+          "page_views": 1321,
+          "product_name": "Oak Coffee Table"
+        },
+        {
+          "page_views": 1367,
+          "product_name": "Oak Side Table"
+        },
+        {
+          "page_views": 1351,
+          "product_name": "Olive Wood Board"
+        },
+        {
+          "page_views": 1377,
+          "product_name": "Paper Pendant Light"
+        },
+        {
+          "page_views": 1337,
+          "product_name": "Pine Bookshelf"
+        },
+        {
+          "page_views": 1368,
+          "product_name": "Rattan Lounge Chair"
+        },
+        {
+          "page_views": 1373,
+          "product_name": "Scented Candle"
+        },
+        {
+          "page_views": 1305,
+          "product_name": "Stoneware Mug"
+        },
+        {
+          "page_views": 1355,
+          "product_name": "Wall Mirror"
+        },
+        {
+          "page_views": 1404,
+          "product_name": "Walnut Bench"
+        },
+        {
+          "page_views": 1324,
+          "product_name": "White Desk Lamp"
+        },
+        {
+          "page_views": 1277,
+          "product_name": "Wool Cushion Cover"
+        }
+      ]
+    }
+  ],
+  "l-07": [
+    {
+      "query": {
+        "group_by": [
+          "product_name"
+        ],
+        "metric": "average_rating"
+      },
+      "rows": [
+        {
+          "average_rating": 3.75,
+          "product_name": "Blue Desk Lamp"
+        },
+        {
+          "average_rating": 4.2,
+          "product_name": "Brass Floor Lamp"
+        },
+        {
+          "average_rating": 4.29,
+          "product_name": "Cast Iron Skillet"
+        },
+        {
+          "average_rating": 3.33,
+          "product_name": "Ceramic Planter"
+        },
+        {
+          "average_rating": 3.89,
+          "product_name": "Cotton Bath Towel"
+        },
+        {
+          "average_rating": 4.13,
+          "product_name": "Desk Lamp Shade"
+        },
+        {
+          "average_rating": 3.89,
+          "product_name": "Enamel Kettle"
+        },
+        {
+          "average_rating": 3.67,
+          "product_name": "Framed Print"
+        },
+        {
+          "average_rating": 3.72,
+          "product_name": "Glass Storage Jar"
+        },
+        {
+          "average_rating": 3.64,
+          "product_name": "Glass Vase"
+        },
+        {
+          "average_rating": 3.38,
+          "product_name": "Jute Area Rug"
+        },
+        {
+          "average_rating": 4.11,
+          "product_name": "Linen Napkin Set"
+        },
+        {
+          "average_rating": 4.13,
+          "product_name": "Linen Throw"
+        },
+        {
+          "average_rating": 3.44,
+          "product_name": "Oak Coffee Table"
+        },
+        {
+          "average_rating": 3.75,
+          "product_name": "Oak Side Table"
+        },
+        {
+          "average_rating": 3.75,
+          "product_name": "Olive Wood Board"
+        },
+        {
+          "average_rating": 4.29,
+          "product_name": "Paper Pendant Light"
+        },
+        {
+          "average_rating": 3.4,
+          "product_name": "Pine Bookshelf"
+        },
+        {
+          "average_rating": 3.45,
+          "product_name": "Rattan Lounge Chair"
+        },
+        {
+          "average_rating": 3.6,
+          "product_name": "Scented Candle"
+        },
+        {
+          "average_rating": 3.0,
+          "product_name": "Stoneware Mug"
+        },
+        {
+          "average_rating": 4.0,
+          "product_name": "Wall Mirror"
+        },
+        {
+          "average_rating": 3.5,
+          "product_name": "Walnut Bench"
+        },
+        {
+          "average_rating": 4.2,
+          "product_name": "White Desk Lamp"
+        },
+        {
+          "average_rating": 3.83,
+          "product_name": "Wool Cushion Cover"
+        }
+      ]
+    }
+  ],
+  "l-08": [
+    {
+      "query": {
+        "group_by": [
+          "store_name"
+        ],
+        "metric": "incident_count"
+      },
+      "rows": [
+        {
+          "incident_count": 15,
+          "store_name": "Amsterdam Store"
+        },
+        {
+          "incident_count": 10,
+          "store_name": "Berlin Store"
+        },
+        {
+          "incident_count": 17,
+          "store_name": "Dublin Store"
+        },
+        {
+          "incident_count": 13,
+          "store_name": "London Flagship"
+        },
+        {
+          "incident_count": 18,
+          "store_name": "Madrid Store"
+        }
+      ]
+    }
+  ],
+  "l-09": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-03"
+          ]
+        },
+        "group_by": [
+          "campaign_name"
+        ],
+        "metric": "media_spend"
+      },
+      "rows": [
+        {
+          "campaign_name": "Brand search",
+          "media_spend": 301.95
+        },
+        {
+          "campaign_name": "France launch",
+          "media_spend": 445.04
+        },
+        {
+          "campaign_name": "Furniture showcase",
+          "media_spend": 464.8
+        }
+      ]
+    }
+  ],
+  "l-10": [
+    {
+      "query": {
+        "group_by": [
+          "supplier_name"
+        ],
+        "metric": "average_landed_cost"
+      },
+      "rows": [
+        {
+          "average_landed_cost": 24.81,
+          "supplier_name": "Clay & Glass Studio"
+        },
+        {
+          "average_landed_cost": 13.64,
+          "supplier_name": "Ferro Kitchenware"
+        },
+        {
+          "average_landed_cost": 24.02,
+          "supplier_name": "Lumen Works"
+        },
+        {
+          "average_landed_cost": 115.85,
+          "supplier_name": "Oakhaus Furniture"
+        },
+        {
+          "average_landed_cost": 24.83,
+          "supplier_name": "Porto Linen Co."
+        }
+      ]
+    }
+  ],
+  "l-11": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-04"
+          ]
+        },
+        "group_by": [
+          "region"
+        ],
+        "metric": "visitors"
+      },
+      "rows": [
+        {
+          "region": "Central Europe",
+          "visitors": 2441
+        },
+        {
+          "region": "Southwest Europe",
+          "visitors": 965
+        },
+        {
+          "region": "UK & Ireland",
+          "visitors": 3318
+        }
+      ]
+    }
+  ],
+  "l-12": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-04"
+          ]
+        },
+        "group_by": [
+          "store_id"
+        ],
+        "metric": "visitors"
+      },
+      "rows": [
+        {
+          "store_id": "S01",
+          "visitors": 2335
+        },
+        {
+          "store_id": "S03",
+          "visitors": 983
+        },
+        {
+          "store_id": "S04",
+          "visitors": 1289
+        },
+        {
+          "store_id": "S06",
+          "visitors": 1152
+        },
+        {
+          "store_id": "S07",
+          "visitors": 965
+        }
+      ]
+    }
+  ],
+  "l-13": [
+    {
+      "query": {
+        "filters": {
+          "month": [
+            "2026-03"
+          ]
+        },
+        "metric": "visitors"
+      },
+      "rows": [
+        {
+          "visitors": 7042
+        }
+      ]
+    }
+  ]
+}
