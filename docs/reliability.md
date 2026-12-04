@@ -51,7 +51,7 @@ The cause: two local databases share one upload bucket. Deleting a source in one
 
 A real deployment has one bucket per environment, so it is not affected. Locally, give each database its own `UPLOAD_BUCKET`. The backup reports such files as `missing_files` instead of failing.
 
-Follow-up: make deletion remove only the files that the database's own jobs refer to, not everything under the name.
+Fixed since: deletion now removes only the files that the database's own jobs uploaded (`purge_uploads` in `app/ingest/lifecycle.py`, with a test).
 
 ## Database restart drill
 
