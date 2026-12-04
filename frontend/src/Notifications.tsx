@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, listNotifications, markNotificationsRead, type NotificationsList } from "./api/client";
+import { Bell } from "./Icons";
 
 /** Re-check for new notifications this often while the page is open. */
 const POLL_MS = 60_000;
@@ -50,17 +51,19 @@ export function NotificationBell({ onSessionExpired }: { onSessionExpired: () =>
   return (
     <div className="bell" ref={panel}>
       <button
-        className="secondary"
+        className="icon-button"
         aria-expanded={open}
         aria-haspopup="true"
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+        title="Notifications"
         onClick={() => {
           setOpen(!open);
           if (!open) refresh();
         }}
       >
-        Notifications
+        <Bell size={19} />
         {unread > 0 && (
-          <span className="unread" aria-label={`${unread} unread`}>
+          <span className="unread" aria-hidden="true">
             {unread}
           </span>
         )}
