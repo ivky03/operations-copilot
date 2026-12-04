@@ -1,0 +1,1793 @@
+{
+  "meta": {
+    "kind": "model-quality evaluation (real language model; not a CI test)",
+    "dataset": "stage_c",
+    "golden": "stage_c.labels_heldout",
+    "golden_version": 1,
+    "timestamp": "2026-12-03T13:47:48+00:00",
+    "commit": "dd8a16f",
+    "uncommitted_changes": false,
+    "planner_model": "openai/gpt-oss-120b",
+    "writer_model": "openai/gpt-oss-120b",
+    "fallback_model": "gemini-3.5-flash-lite",
+    "prompt_versions": {
+      "planner": "planner-v7",
+      "writer": "writer-v3"
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "cases_run": 13
+  },
+  "results": [
+    {
+      "id": "l-01",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many people came into each shop in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "visitors",
+            "group_by": [
+              "store_name"
+            ],
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many people came into each shop in March 2026?",
+      "status": "answered",
+      "answer": "**Store visitors in March\u202f2026**\n\n- Amsterdam Store: 1,220 visitors [D1]\n- Berlin Store: 1,338 visitors [D1]\n- Dublin Store: 1,039 visitors [D1]\n- London Flagship: 2,434 visitors [D1]\n- Madrid Store: 1,011 visitors [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "visitors",
+          "description": "visitors; by store_name; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "visitors": 1220.0
+            },
+            {
+              "store_name": "Berlin Store",
+              "visitors": 1338.0
+            },
+            {
+              "store_name": "Dublin Store",
+              "visitors": 1039.0
+            },
+            {
+              "store_name": "London Flagship",
+              "visitors": 2434.0
+            },
+            {
+              "store_name": "Madrid Store",
+              "visitors": 1011.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 7888,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 3761,
+          "completion_tokens": 164,
+          "latency_ms": 930
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 134
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 728,
+          "completion_tokens": 116,
+          "latency_ms": 938
+        }
+      ],
+      "run_id": "d26951bf-cca6-4784-b873-a01e0a84d9d9",
+      "score": {
+        "case_id": "l-01",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-02",
+      "category": "calculation",
+      "persona": "finance",
+      "question": "How much do we still owe each supplier?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "unpaid_invoice_amount",
+            "group_by": [
+              "supplier_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How much do we still owe each supplier?",
+      "status": "answered",
+      "answer": "**Outstanding amounts by supplier**\n\n- Porto Linen Co.: \u20ac3,433.24 [D1]\n- Clay & Glass Studio: \u20ac2,624.64 [D1]\n- Ferro Kitchenware: \u20ac2,488.02 [D1]\n- Lumen Works: \u20ac2,448.84 [D1]\n- Oakhaus Furniture: \u20ac1,367.72 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "unpaid_invoice_amount",
+          "description": "unpaid_invoice_amount; by supplier_name",
+          "rows": [
+            {
+              "supplier_name": "Porto Linen Co.",
+              "unpaid_invoice_amount": 3433.24
+            },
+            {
+              "supplier_name": "Clay & Glass Studio",
+              "unpaid_invoice_amount": 2624.64
+            },
+            {
+              "supplier_name": "Ferro Kitchenware",
+              "unpaid_invoice_amount": 2488.02
+            },
+            {
+              "supplier_name": "Lumen Works",
+              "unpaid_invoice_amount": 2448.84
+            },
+            {
+              "supplier_name": "Oakhaus Furniture",
+              "unpaid_invoice_amount": 1367.72
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Payment terms"
+        },
+        {
+          "id": "C2",
+          "source": "supplier-invoice-approval",
+          "version": 1,
+          "heading": "Disputes"
+        },
+        {
+          "id": "C3",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Supplier code of conduct"
+        },
+        {
+          "id": "C4",
+          "source": "supplier-invoice-approval",
+          "version": 1,
+          "heading": "Three-way match"
+        },
+        {
+          "id": "C5",
+          "source": "supplier-management-policy",
+          "version": 1,
+          "heading": "Preferred suppliers"
+        },
+        {
+          "id": "C6",
+          "source": "supplier-agreement-lumen-works",
+          "version": 1,
+          "heading": "Payment"
+        }
+      ],
+      "latency_ms": 1812,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 163
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3603,
+          "completion_tokens": 114,
+          "latency_ms": 888
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1167,
+          "completion_tokens": 131,
+          "latency_ms": 573
+        }
+      ],
+      "run_id": "ae5d2bb1-4ce3-4bcd-970b-3e1585599524",
+      "score": {
+        "case_id": "l-02",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-03",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How much did repairs cost at each store in Q1 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "maintenance_cost",
+            "group_by": [
+              "store_name"
+            ],
+            "filters": {
+              "month": [
+                "2026-01",
+                "2026-02",
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How much did repairs cost at each store in Q1 2026?",
+      "status": "answered",
+      "answer": "**Repairs cost (maintenance cost) in Q1\u202f2026**\n\n- Amsterdam Store: \u20ac20,285.07 [D1]\n- Berlin Store: \u20ac29,965.01 [D1]\n- Dublin Store: \u20ac33,237.22 [D1]\n- London Flagship: \u20ac20,425.57 [D1]\n- Madrid Store: \u20ac20,729.49 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "maintenance_cost",
+          "description": "maintenance_cost; by store_name; from 2026-01-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "maintenance_cost": 20285.07
+            },
+            {
+              "store_name": "Berlin Store",
+              "maintenance_cost": 29965.01
+            },
+            {
+              "store_name": "Dublin Store",
+              "maintenance_cost": 33237.22
+            },
+            {
+              "store_name": "London Flagship",
+              "maintenance_cost": 20425.57
+            },
+            {
+              "store_name": "Madrid Store",
+              "maintenance_cost": 20729.49
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "maintenance-service-levels",
+          "version": 1,
+          "heading": "Costs"
+        },
+        {
+          "id": "C2",
+          "source": "maintenance-service-levels",
+          "version": 1,
+          "heading": "Priorities"
+        },
+        {
+          "id": "C3",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Customer satisfaction (CSAT)"
+        },
+        {
+          "id": "C4",
+          "source": "customer-service-standards",
+          "version": 1,
+          "heading": "Priorities"
+        }
+      ],
+      "latency_ms": 7959,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 156
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 942
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4409,
+          "completion_tokens": 147,
+          "latency_ms": 1186
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 175
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1081,
+          "completion_tokens": 136,
+          "latency_ms": 1339
+        }
+      ],
+      "run_id": "70e32d96-6b77-43dc-a9c7-82f1123f551f",
+      "score": {
+        "case_id": "l-03",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-04",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many audits has every store failed?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "failed_audit_count",
+            "group_by": [
+              "store_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How many audits has every store failed?",
+      "status": "answered",
+      "answer": "- Amsterdam Store: 2 failed audits [D1]\n- Berlin Store: 6 failed audits [D1]\n- London Flagship: 1 failed audit [D1]\n- Madrid Store: 5 failed audits [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "failed_audit_count",
+          "description": "failed_audit_count; by store_name",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "failed_audit_count": 2
+            },
+            {
+              "store_name": "Berlin Store",
+              "failed_audit_count": 6
+            },
+            {
+              "store_name": "London Flagship",
+              "failed_audit_count": 1
+            },
+            {
+              "store_name": "Madrid Store",
+              "failed_audit_count": 5
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2924,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 167
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 384
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4376,
+          "completion_tokens": 84,
+          "latency_ms": 777
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 681,
+          "completion_tokens": 90,
+          "latency_ms": 481
+        }
+      ],
+      "run_id": "ddd45907-a7cb-46eb-89a5-d38a4de47936",
+      "score": {
+        "case_id": "l-04",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-05",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many times has each member of staff been off sick?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "sick_shift_count",
+            "group_by": [
+              "display_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How many times has each member of staff been off sick?",
+      "status": "answered",
+      "answer": "- Aiden F.: 3\u202fshifts missed due to sickness [D1]\n- Ana B.: 2\u202fshifts missed due to sickness [D1]\n- Ben V.: 6\u202fshifts missed due to sickness [D1]\n- Carla Y.: 1\u202fshift missed due to sickness [D1]\n- Cian C.: 1\u202fshift missed due to sickness [D1]\n- Dev V.: 2\u202fshifts missed due to sickness [D1]\n- Dora Z.: 2\u202fshifts missed due to sickness [D1]\n- Emil Q.: 5\u202fshifts missed due to sickness [D1]\n- Finn I.: 1\u202fshift missed due to sickness [D1]\n- Greta M.: 5\u202fshifts missed due to sickness [D1]\n- Hugo H.: 4\u202fshifts missed due to sickness [D1]\n- Ines F.: 2\u202fshifts missed due to sickness [D1]\n- Ivo I.: 1\u202fshift missed due to sickness [D1]\n- Jonas Q.: 2\u202fshifts missed due to sickness [D1]\n- Liam D.: 4\u202fshifts missed due to sickness [D1]\n- Maya X.: 3\u202fshifts missed due to sickness [D1]\n- Nico P.: 1\u202fshift missed due to sickness [D1]\n- Olga V.: 2\u202fshifts missed due to sickness [D1]\n- Pablo D.: 4\u202fshifts missed due to sickness [D1]\n- Quinn N.: 1\u202fshift missed due to sickness [D1]\n- Rosa F.: 3\u202fshifts missed due to sickness [D1]\n- Sven S.: 4\u202fshifts missed due to sickness [D1]\n- Tara C.: 2\u202fshifts missed due to sickness [D1]\n- Umar E.: 1\u202fshift missed due to sickness [D1]\n- Vera W.: 3\u202fshifts missed due to sickness [D1]\n- Xenia B.: 6\u202fshifts missed due to sickness [D1]\n- Yusuf R.: 5\u202fshifts missed due to sickness [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "sick_shift_count",
+          "description": "sick_shift_count; by display_name; from 2026-01-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "display_name": "Aiden F.",
+              "sick_shift_count": 3
+            },
+            {
+              "display_name": "Ana B.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Ben V.",
+              "sick_shift_count": 6
+            },
+            {
+              "display_name": "Carla Y.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Cian C.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Dev V.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Dora Z.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Emil Q.",
+              "sick_shift_count": 5
+            },
+            {
+              "display_name": "Finn I.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Greta M.",
+              "sick_shift_count": 5
+            },
+            {
+              "display_name": "Hugo H.",
+              "sick_shift_count": 4
+            },
+            {
+              "display_name": "Ines F.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Ivo I.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Jonas Q.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Liam D.",
+              "sick_shift_count": 4
+            },
+            {
+              "display_name": "Maya X.",
+              "sick_shift_count": 3
+            },
+            {
+              "display_name": "Nico P.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Olga V.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Pablo D.",
+              "sick_shift_count": 4
+            },
+            {
+              "display_name": "Quinn N.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Rosa F.",
+              "sick_shift_count": 3
+            },
+            {
+              "display_name": "Sven S.",
+              "sick_shift_count": 4
+            },
+            {
+              "display_name": "Tara C.",
+              "sick_shift_count": 2
+            },
+            {
+              "display_name": "Umar E.",
+              "sick_shift_count": 1
+            },
+            {
+              "display_name": "Vera W.",
+              "sick_shift_count": 3
+            },
+            {
+              "display_name": "Xenia B.",
+              "sick_shift_count": 6
+            },
+            {
+              "display_name": "Yusuf R.",
+              "sick_shift_count": 5
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2616,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 176
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4008,
+          "completion_tokens": 125,
+          "latency_ms": 857
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1120,
+          "completion_tokens": 547,
+          "latency_ms": 1477
+        }
+      ],
+      "run_id": "ee447476-c405-479a-95c1-996ddd2b116b",
+      "score": {
+        "case_id": "l-05",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-06",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How often was each product's page looked at online?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "page_views",
+            "group_by": [
+              "product_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How often was each product's page looked at online?",
+      "status": "answered",
+      "answer": "**Product page views**\n\n- Ceramic Planter: 1,407\u202fviews [D1]\n- Walnut Bench: 1,404\u202fviews [D1]\n- Linen Throw: 1,402\u202fviews [D1]\n- Paper Pendant Light: 1,377\u202fviews [D1]\n- Scented Candle: 1,373\u202fviews [D1]\n- Glass Vase: 1,368\u202fviews [D1]\n- Rattan Lounge Chair: 1,368\u202fviews [D1]\n- Oak Side Table: 1,367\u202fviews [D1]\n- Enamel Kettle: 1,361\u202fviews [D1]\n- Cast Iron Skillet: 1,356\u202fviews [D1]\n- Wall Mirror: 1,355\u202fviews [D1]\n- Jute Area Rug: 1,353\u202fviews [D1]\n- Glass Storage Jar: 1,352\u202fviews [D1]\n- Olive Wood Board: 1,351\u202fviews [D1]\n- Blue Desk Lamp: 1,348\u202fviews [D1]\n- Brass Floor Lamp: 1,348\u202fviews [D1]\n- Framed Print: 1,344\u202fviews [D1]\n- Linen Napkin Set: 1,344\u202fviews [D1]\n- Pine Bookshelf: 1,337\u202fviews [D1]\n- White Desk Lamp: 1,324\u202fviews [D1]\n- Oak Coffee Table: 1,321\u202fviews [D1]\n- Cotton Bath Towel: 1,320\u202fviews [D1]\n- Desk Lamp Shade: 1,320\u202fviews [D1]\n- Stoneware Mug: 1,305\u202fviews [D1]\n- Wool Cushion Cover: 1,277\u202fviews [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "page_views",
+          "description": "page_views; by product_name",
+          "rows": [
+            {
+              "product_name": "Ceramic Planter",
+              "page_views": 1407.0
+            },
+            {
+              "product_name": "Walnut Bench",
+              "page_views": 1404.0
+            },
+            {
+              "product_name": "Linen Throw",
+              "page_views": 1402.0
+            },
+            {
+              "product_name": "Paper Pendant Light",
+              "page_views": 1377.0
+            },
+            {
+              "product_name": "Scented Candle",
+              "page_views": 1373.0
+            },
+            {
+              "product_name": "Glass Vase",
+              "page_views": 1368.0
+            },
+            {
+              "product_name": "Rattan Lounge Chair",
+              "page_views": 1368.0
+            },
+            {
+              "product_name": "Oak Side Table",
+              "page_views": 1367.0
+            },
+            {
+              "product_name": "Enamel Kettle",
+              "page_views": 1361.0
+            },
+            {
+              "product_name": "Cast Iron Skillet",
+              "page_views": 1356.0
+            },
+            {
+              "product_name": "Wall Mirror",
+              "page_views": 1355.0
+            },
+            {
+              "product_name": "Jute Area Rug",
+              "page_views": 1353.0
+            },
+            {
+              "product_name": "Glass Storage Jar",
+              "page_views": 1352.0
+            },
+            {
+              "product_name": "Olive Wood Board",
+              "page_views": 1351.0
+            },
+            {
+              "product_name": "Blue Desk Lamp",
+              "page_views": 1348.0
+            },
+            {
+              "product_name": "Brass Floor Lamp",
+              "page_views": 1348.0
+            },
+            {
+              "product_name": "Framed Print",
+              "page_views": 1344.0
+            },
+            {
+              "product_name": "Linen Napkin Set",
+              "page_views": 1344.0
+            },
+            {
+              "product_name": "Pine Bookshelf",
+              "page_views": 1337.0
+            },
+            {
+              "product_name": "White Desk Lamp",
+              "page_views": 1324.0
+            },
+            {
+              "product_name": "Oak Coffee Table",
+              "page_views": 1321.0
+            },
+            {
+              "product_name": "Cotton Bath Towel",
+              "page_views": 1320.0
+            },
+            {
+              "product_name": "Desk Lamp Shade",
+              "page_views": 1320.0
+            },
+            {
+              "product_name": "Stoneware Mug",
+              "page_views": 1305.0
+            },
+            {
+              "product_name": "Wool Cushion Cover",
+              "page_views": 1277.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 4740,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 157
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3502,
+          "completion_tokens": 97,
+          "latency_ms": 947
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 178
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1096,
+          "completion_tokens": 449,
+          "latency_ms": 1353
+        }
+      ],
+      "run_id": "6545e5e6-1162-4d0e-82ed-83a92c57be6e",
+      "score": {
+        "case_id": "l-06",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-07",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What star rating does each product get on average?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_rating",
+            "group_by": [
+              "product_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What star rating does each product get on average?",
+      "status": "answered",
+      "answer": "**Average star rating per product**\n\n- Blue Desk Lamp: 3.75\u202f\u2605 [D1]\n- Brass Floor Lamp: 4.2\u202f\u2605 [D1]\n- Cast Iron Skillet: 4.285714285714286\u202f\u2605 [D1]\n- Ceramic Planter: 3.3333333333333335\u202f\u2605 [D1]\n- Cotton Bath Towel: 3.888888888888889\u202f\u2605 [D1]\n- Desk Lamp Shade: 4.125\u202f\u2605 [D1]\n- Enamel Kettle: 3.888888888888889\u202f\u2605 [D1]\n- Framed Print: 3.6666666666666665\u202f\u2605 [D1]\n- Glass Storage Jar: 3.7222222222222223\u202f\u2605 [D1]\n- Glass Vase: 3.6363636363636362\u202f\u2605 [D1]\n- Jute Area Rug: 3.375\u202f\u2605 [D1]\n- Linen Napkin Set: 4.111111111111111\u202f\u2605 [D1]\n- Linen Throw: 4.125\u202f\u2605 [D1]\n- Oak Coffee Table: 3.4375\u202f\u2605 [D1]\n- Oak Side Table: 3.75\u202f\u2605 [D1]\n- Olive Wood Board: 3.75\u202f\u2605 [D1]\n- Paper Pendant Light: 4.285714285714286\u202f\u2605 [D1]\n- Pine Bookshelf: 3.4\u202f\u2605 [D1]\n- Rattan Lounge Chair: 3.4545454545454546\u202f\u2605 [D1]\n- Scented Candle: 3.6\u202f\u2605 [D1]\n- Stoneware Mug: 3.0\u202f\u2605 [D1]\n- Wall Mirror: 4.0\u202f\u2605 [D1]\n- Walnut Bench: 3.5\u202f\u2605 [D1]\n- White Desk Lamp: 4.2\u202f\u2605 [D1]\n- Wool Cushion Cover: 3.8333333333333335\u202f\u2605 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_rating",
+          "description": "average_rating; by product_name",
+          "rows": [
+            {
+              "product_name": "Blue Desk Lamp",
+              "average_rating": 3.75
+            },
+            {
+              "product_name": "Brass Floor Lamp",
+              "average_rating": 4.2
+            },
+            {
+              "product_name": "Cast Iron Skillet",
+              "average_rating": 4.285714285714286
+            },
+            {
+              "product_name": "Ceramic Planter",
+              "average_rating": 3.3333333333333335
+            },
+            {
+              "product_name": "Cotton Bath Towel",
+              "average_rating": 3.888888888888889
+            },
+            {
+              "product_name": "Desk Lamp Shade",
+              "average_rating": 4.125
+            },
+            {
+              "product_name": "Enamel Kettle",
+              "average_rating": 3.888888888888889
+            },
+            {
+              "product_name": "Framed Print",
+              "average_rating": 3.6666666666666665
+            },
+            {
+              "product_name": "Glass Storage Jar",
+              "average_rating": 3.7222222222222223
+            },
+            {
+              "product_name": "Glass Vase",
+              "average_rating": 3.6363636363636362
+            },
+            {
+              "product_name": "Jute Area Rug",
+              "average_rating": 3.375
+            },
+            {
+              "product_name": "Linen Napkin Set",
+              "average_rating": 4.111111111111111
+            },
+            {
+              "product_name": "Linen Throw",
+              "average_rating": 4.125
+            },
+            {
+              "product_name": "Oak Coffee Table",
+              "average_rating": 3.4375
+            },
+            {
+              "product_name": "Oak Side Table",
+              "average_rating": 3.75
+            },
+            {
+              "product_name": "Olive Wood Board",
+              "average_rating": 3.75
+            },
+            {
+              "product_name": "Paper Pendant Light",
+              "average_rating": 4.285714285714286
+            },
+            {
+              "product_name": "Pine Bookshelf",
+              "average_rating": 3.4
+            },
+            {
+              "product_name": "Rattan Lounge Chair",
+              "average_rating": 3.4545454545454546
+            },
+            {
+              "product_name": "Scented Candle",
+              "average_rating": 3.6
+            },
+            {
+              "product_name": "Stoneware Mug",
+              "average_rating": 3.0
+            },
+            {
+              "product_name": "Wall Mirror",
+              "average_rating": 4.0
+            },
+            {
+              "product_name": "Walnut Bench",
+              "average_rating": 3.5
+            },
+            {
+              "product_name": "White Desk Lamp",
+              "average_rating": 4.2
+            },
+            {
+              "product_name": "Wool Cushion Cover",
+              "average_rating": 3.8333333333333335
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 5427,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 159
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4295,
+          "completion_tokens": 93,
+          "latency_ms": 1625
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 182
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1123,
+          "completion_tokens": 502,
+          "latency_ms": 1368
+        }
+      ],
+      "run_id": "5667aee5-c86d-464e-8fd9-301e23864550",
+      "score": {
+        "case_id": "l-07",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-08",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many incidents has each branch had?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "incident_count",
+            "group_by": [
+              "store_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "How many incidents has each branch had?",
+      "status": "answered",
+      "answer": "- Amsterdam Store: 15 incidents [D1]\n- Berlin Store: 10 incidents [D1]\n- Dublin Store: 17 incidents [D1]\n- London Flagship: 13 incidents [D1]\n- Madrid Store: 18 incidents [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "incident_count",
+          "description": "incident_count; by store_name",
+          "rows": [
+            {
+              "store_name": "Amsterdam Store",
+              "incident_count": 15
+            },
+            {
+              "store_name": "Berlin Store",
+              "incident_count": 10
+            },
+            {
+              "store_name": "Dublin Store",
+              "incident_count": 17
+            },
+            {
+              "store_name": "London Flagship",
+              "incident_count": 13
+            },
+            {
+              "store_name": "Madrid Store",
+              "incident_count": 18
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2189,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 178
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4555,
+          "completion_tokens": 91,
+          "latency_ms": 1443
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 680,
+          "completion_tokens": 94,
+          "latency_ms": 433
+        }
+      ],
+      "run_id": "f3d61e93-1cd6-4a91-8ff3-c671ba49e28f",
+      "score": {
+        "case_id": "l-08",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-09",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "What did we spend on advertising per campaign in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "media_spend",
+            "group_by": [
+              "campaign_name"
+            ],
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "What did we spend on advertising per campaign in March 2026?",
+      "status": "answered",
+      "answer": "- Furniture showcase: \u20ac464.80 [D1]\n- France launch: \u20ac445.04 [D1]\n- Brand search: \u20ac301.95 [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "media_spend",
+          "description": "media_spend; by campaign_name; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "campaign_name": "Furniture showcase",
+              "media_spend": 464.8
+            },
+            {
+              "campaign_name": "France launch",
+              "media_spend": 445.04
+            },
+            {
+              "campaign_name": "Brand search",
+              "media_spend": 301.95
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 5138,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 250
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4128,
+          "completion_tokens": 137,
+          "latency_ms": 4167
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 690,
+          "completion_tokens": 74,
+          "latency_ms": 620
+        }
+      ],
+      "run_id": "d2fd02ea-ed26-4af8-abbf-5f6afaae72b8",
+      "score": {
+        "case_id": "l-09",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-10",
+      "category": "calculation",
+      "persona": "finance",
+      "question": "What is the average landed cost of goods from each supplier?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "average_landed_cost",
+            "group_by": [
+              "supplier_name"
+            ]
+          }
+        ]
+      },
+      "standalone_question": "What is the average landed cost of goods from each supplier?",
+      "status": "answered",
+      "answer": "**Average landed cost per supplier**\n\n- Clay & Glass Studio: \u20ac24.81 per unit [D1]\n- Ferro Kitchenware: \u20ac13.64 per unit [D1]\n- Lumen Works: \u20ac24.02 per unit [D1]\n- Oakhaus Furniture: \u20ac115.85 per unit [D1]\n- Porto Linen Co.: \u20ac24.83 per unit [D1]\n\n*The metric \"average_landed_cost\" is defined as the average purchase plus freight cost per unit (see definition in the data) [D1].*",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "average_landed_cost",
+          "description": "average_landed_cost; by supplier_name",
+          "rows": [
+            {
+              "supplier_name": "Clay & Glass Studio",
+              "average_landed_cost": 24.8095
+            },
+            {
+              "supplier_name": "Ferro Kitchenware",
+              "average_landed_cost": 13.643
+            },
+            {
+              "supplier_name": "Lumen Works",
+              "average_landed_cost": 24.022
+            },
+            {
+              "supplier_name": "Oakhaus Furniture",
+              "average_landed_cost": 115.847
+            },
+            {
+              "supplier_name": "Porto Linen Co.",
+              "average_landed_cost": 24.8285
+            }
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "C1",
+          "source": "product-cost-methodology",
+          "version": 1,
+          "heading": "Landed cost"
+        },
+        {
+          "id": "C2",
+          "source": "product-cost-methodology",
+          "version": 1,
+          "heading": "Purchase orders"
+        },
+        {
+          "id": "C3",
+          "source": "finance-margin-targets",
+          "version": 1,
+          "heading": "Actual margins"
+        },
+        {
+          "id": "C4",
+          "source": "metric-definitions",
+          "version": 1,
+          "heading": "What these metrics do not include"
+        }
+      ],
+      "latency_ms": 3182,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 154
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3732,
+          "completion_tokens": 110,
+          "latency_ms": 1519
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 1029,
+          "completion_tokens": 180,
+          "latency_ms": 1389
+        }
+      ],
+      "run_id": "2498214f-bcbf-45a6-bd54-d5bd5db1b4e2",
+      "score": {
+        "case_id": "l-10",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-11",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many visitors did we get in each region in April 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "visitors",
+            "group_by": [
+              "region"
+            ],
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many visitors did we get in each region in April 2026?",
+      "status": "answered",
+      "answer": "- Central Europe: 2,441 visitors [D1]\n- Southwest Europe: 965 visitors [D1]\n- UK & Ireland: 3,318 visitors [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "visitors",
+          "description": "visitors; by region; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "region": "Central Europe",
+              "visitors": 2441.0
+            },
+            {
+              "region": "Southwest Europe",
+              "visitors": 965.0
+            },
+            {
+              "region": "UK & Ireland",
+              "visitors": 3318.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 1938,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 167
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3753,
+          "completion_tokens": 133,
+          "latency_ms": 1122
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 689,
+          "completion_tokens": 71,
+          "latency_ms": 541
+        }
+      ],
+      "run_id": "ea30bad5-6479-4c45-96f2-593e1575f0c3",
+      "score": {
+        "case_id": "l-11",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-12",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "Give me April 2026 visitor numbers by store ID.",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "visitors",
+            "group_by": [
+              "store_id"
+            ],
+            "filters": {
+              "month": [
+                "2026-04"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "Give me April 2026 visitor numbers by store ID.",
+      "status": "answered",
+      "answer": "- Store S01: 2,335 visitors [D1]\n- Store S03: 983 visitors [D1]\n- Store S04: 1,289 visitors [D1]\n- Store S06: 1,152 visitors [D1]\n- Store S07: 965 visitors [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "visitors",
+          "description": "visitors; by store_id; from 2026-04-01 up to (not including) 2026-05-01",
+          "rows": [
+            {
+              "store_id": "S01",
+              "visitors": 2335.0
+            },
+            {
+              "store_id": "S03",
+              "visitors": 983.0
+            },
+            {
+              "store_id": "S04",
+              "visitors": 1289.0
+            },
+            {
+              "store_id": "S06",
+              "visitors": 1152.0
+            },
+            {
+              "store_id": "S07",
+              "visitors": 965.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 2010,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 162
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 3830,
+          "completion_tokens": 131,
+          "latency_ms": 1075
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 723,
+          "completion_tokens": 95,
+          "latency_ms": 635
+        }
+      ],
+      "run_id": "d3bfc97c-daee-427c-bb09-c3b2ce4c68a1",
+      "score": {
+        "case_id": "l-12",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    },
+    {
+      "id": "l-13",
+      "category": "calculation",
+      "persona": "operations",
+      "question": "How many visitors did we get in total in March 2026?",
+      "expected": {
+        "answer": "answer",
+        "data": [
+          {
+            "metric": "visitors",
+            "filters": {
+              "month": [
+                "2026-03"
+              ]
+            }
+          }
+        ]
+      },
+      "standalone_question": "How many visitors did we get in total in March 2026?",
+      "status": "answered",
+      "answer": "We had **7,042 visitors** in March\u202f2026. [D1]",
+      "notes": [],
+      "options": [],
+      "evidence": [
+        {
+          "metric": "visitors",
+          "description": "visitors; from 2026-03-01 up to (not including) 2026-04-01",
+          "rows": [
+            {
+              "visitors": 7042.0
+            }
+          ]
+        }
+      ],
+      "passages": [],
+      "latency_ms": 3932,
+      "calls": [
+        {
+          "purpose": "plan",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 194
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "error",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "latency_ms": 1322
+        },
+        {
+          "purpose": "plan",
+          "provider": "gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "ok",
+          "prompt_tokens": 4300,
+          "completion_tokens": 109,
+          "latency_ms": 861
+        },
+        {
+          "purpose": "answer",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "status": "ok",
+          "prompt_tokens": 643,
+          "completion_tokens": 65,
+          "latency_ms": 426
+        }
+      ],
+      "run_id": "705c35d1-d87b-488b-af9a-389417579cfc",
+      "score": {
+        "case_id": "l-13",
+        "category": "calculation",
+        "scored": true,
+        "behaviour_ok": true,
+        "data_ok": true,
+        "verified": true,
+        "citations_ok": null,
+        "notes": [],
+        "passed": true
+      }
+    }
+  ],
+  "scores": [
+    {
+      "case_id": "l-01",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-02",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-03",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-04",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-05",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-06",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-07",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-08",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-09",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-10",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-11",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-12",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    },
+    {
+      "case_id": "l-13",
+      "category": "calculation",
+      "scored": true,
+      "behaviour_ok": true,
+      "data_ok": true,
+      "verified": true,
+      "citations_ok": null,
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "summary": {
+    "overall": {
+      "scored": 13,
+      "passed": 13
+    },
+    "categories": {
+      "calculation": {
+        "cases": 13,
+        "scored": 13,
+        "passed": 13,
+        "behaviour_ok": 13,
+        "data_checked": 13,
+        "data_ok": 13,
+        "citations_checked": 0,
+        "citations_ok": 0,
+        "not_scored_reason": null
+      }
+    },
+    "answers_verified": 13,
+    "answers_fallback": 0,
+    "latency_ms": {
+      "p50": 3182,
+      "p95": 7888
+    },
+    "tokens_per_question": {
+      "p50": 5117,
+      "max": 6013
+    },
+    "successful_calls_by_provider": {
+      "groq": 14,
+      "gemini": 12
+    },
+    "failed_calls_by_status": {
+      "error": 19
+    }
+  }
+}
