@@ -73,7 +73,7 @@ def sign_in(page, email: str, password: str) -> None:
 
 
 def greeted(page, first_name: str) -> None:
-    """The home page greets by first name ("Good morning, Olivia"); the greeting follows the clock."""
+    """The home page greets by first name: "Good morning, Olivia" (it follows the clock)."""
     page.get_by_role(
         "heading", level=1, name=re.compile(rf"^Good (morning|afternoon|evening), {first_name}$")
     ).wait_for()
