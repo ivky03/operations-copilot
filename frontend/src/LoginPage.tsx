@@ -31,7 +31,7 @@ export function LoginPage({ onLoggedIn }: Props) {
         </div>
         <h1>Operations Copilot</h1>
         <p className="login-lede">
-          Answers from your company's approved data and documents, with the working shown.
+          An AI copilot that answers from your company's approved data and documents, with the working shown.
         </p>
 
         {/* One grouped field box, as in system sign-in sheets. The labels stay for screen readers. */}

@@ -1,12 +1,40 @@
-# Operations Copilot
+# Operations Copilot: a governed GenAI copilot for enterprise data and documents
 
-**A governed AI copilot for operational data and company knowledge.**
-
-Employees ask questions in plain language. Operations Copilot answers with numbers computed from approved datasets, passages cited from approved documents, and the exact source versions used, drawing only on sources each employee is authorized to see.
+**LLM-powered natural-language analytics and permission-aware RAG, with hallucination guardrails, prompt-injection defence, evaluation suites and LLM observability.**
 
 [![CI](https://github.com/ivky03/operations-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ivky03/operations-copilot/actions/workflows/ci.yml)
+![LLM](https://img.shields.io/badge/LLM-gpt--oss--120b%20(Groq)%20%2B%20Gemini%20fallback-6E56CF)
+![RAG](https://img.shields.io/badge/RAG-hybrid%20full--text%20%2B%20pgvector-0A7EA4)
+![Evals](https://img.shields.io/badge/evals-45%2F47%20end--to--end-2E7D32)
+![Leakage](https://img.shields.io/badge/leakage%20suite-0%20leaks-2E7D32)
+![Observability](https://img.shields.io/badge/observability-OpenTelemetry%20%2B%20Phoenix-E8710A)
+![Stack](https://img.shields.io/badge/stack-FastAPI%20%C2%B7%20React%20%C2%B7%20PostgreSQL-333333)
 
----
+Employees ask questions in plain language. The AI copilot answers with numbers computed from approved datasets, passages cited from approved documents, and the exact source versions used, drawing only on sources each employee is authorized to see.
+
+![An answer that combines computed data and policy passages, every figure verified and every claim cited](docs/images/hero-answer.png)
+
+## Demo
+
+![Demo: ask, inspect the evidence and SQL, resolve an ambiguous name, block a prompt injection, publish a new document version, trace an answer](docs/images/demo.gif)
+
+**[Watch the full 3-minute captioned walkthrough](docs/media/operations-copilot-tour.webm)** (WebM; plays in Chrome, Firefox and Edge). The demo shows one employee asking about data and policy, a clarifying question, a blocked prompt injection, a Finance employee seeing what Operations can't, a steward publishing a new document version, the admin metrics and an OpenTelemetry trace. Every frame is the real app running locally, with live model calls; the data is synthetic.
+
+## AI engineering at a glance
+
+| Capability | How it's built |
+|---|---|
+| **Natural-language analytics** (text-to-SQL, done safely) | The LLM returns a **typed query plan** (structured output, validated with Pydantic) over a **semantic layer** of governed metrics. Code validates it against the catalog and the user's permissions, then compiles it to parameterized, read-only SQL. The model never writes SQL. |
+| **Permission-aware RAG** | Hybrid retrieval: PostgreSQL full-text search and **pgvector** embeddings (`bge-small-en-v1.5`, run locally), merged with Reciprocal Rank Fusion. Access filters are applied in SQL *before* ranking. |
+| **Schema RAG** at 50 tables | TableRAG-style retrieval shows the model only the 5 most relevant tables and the tables linked to them: a **3,916-token** prompt instead of 12,346, with the same accuracy. |
+| **Entity resolution** | Names in a question are grounded to real values (exact, alias, trigram fuzzy match). When several match, the copilot asks a clarifying question instead of guessing. |
+| **Hallucination guardrails** | Every number in an answer must match the computed evidence, and every citation must exist. A failed check gets one retry, then a deterministic fallback showing the raw results. |
+| **Prompt-injection and data-leak defence** | Restricted tables and documents never enter the LLM's context. A leakage red-team suite probes every channel on every CI run: **0 leaks**. |
+| **Compound AI system**, deliberately not an autonomous agent | A fixed pipeline with 2–3 LLM calls per question, so cost and latency are bounded and every stage is testable. |
+| **LLM evaluation** | Golden and held-out question sets scored against an independent pandas oracle, with versioned reports recording model, prompt version, tokens, latency and cost. |
+| **LLMOps** | OpenTelemetry tracing in Arize Phoenix, token and cost accounting, model fallback (Groq → Gemini), rate limits and token budgets, an answer cache keyed to source versions. |
+| **Streaming UX** | Server-sent events stream the pipeline's live steps; citations in the answer jump to the evidence they name. |
+| **Ingestion pipeline** | Uploads go to S3 and an SQS queue; background workers validate, chunk, embed and stage each version for review before it's published. |
 
 ## The problem
 
@@ -33,6 +61,17 @@ Measured, not claimed. Every number comes from a saved run in `evals/reports/`; 
 | Cost per answer at list prices | **$0.0016** (actual spend $0 on free tiers) |
 | Recovery after a database restart | **1.3 s**, without restarting the API |
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Citations jump to the evidence](docs/images/citation-jump.png) **Click a citation** to jump to the passage the LLM was given. | ![What was calculated, the SQL and its values](docs/images/evidence-sql.png) **Evidence:** the query plan in plain English, result rows, source versions and the exact SQL with its bound values. |
+| ![Clarifying question with choices](docs/images/clarification.png) **Ambiguous names** get a clarifying question built from the real values in the data. | ![Prompt injection declined](docs/images/prompt-injection-declined.png) **Prompt injection** finds nothing: restricted content never reaches the model. |
+| ![Steward reviews a new version](docs/images/steward-review.png) **Stewards** review a new document version, processed by the background worker, before publishing it. | ![Admin metrics](docs/images/metrics.png) **Admin metrics:** answers by outcome, latency percentiles, cache hits, model fallback, tokens and cost. |
+| ![OpenTelemetry trace in Phoenix](docs/images/tracing-phoenix.png) **LLM observability:** one answer as a trace (cache lookup, table choice, planning, each LLM call, search, writing, verification). | ![Dark mode](docs/images/answer-dark.png) **Dark mode** and a layout that works down to phone width. |
+
+<p align="center"><img src="docs/images/phone.png" width="280" alt="The same answer on a phone"></p>
+
 ## Documentation
 
 | Document | What it covers |
@@ -56,7 +95,7 @@ The repository ships a **synthetic online-retail reference dataset** (transactio
 
 A larger **Stage B** (`data/stage_b/`) adds eleven tables around the same core: inventory, purchasing, suppliers, shipments, support tickets, staff and shifts, plus Finance-only targets and budgets. That makes 15 tables, the largest with 22,500 rows, and 21 documents, including look-alike tables that make choosing the right one harder. Administrators register new sources in the browser, and stewards publish their first versions.
 
-**Stage C** (`data/stage_c/`) grows the same company to 50 tables, 450 columns and 114 documents across seven more domains: customers and loyalty, marketing and web, catalogue, store operations, warehousing, people and finance. Nearly every common question now has a look-alike that answers something else. Revenue can be net sales, browser-tracked online revenue, campaign-attributed revenue or ledger revenue; stock can be in stores or in distribution centres; "satisfaction" can mean four different scores. Tables that record the same events are derived from each other, so they differ only in the ways real systems do. It is the data for the scale experiment: does describing every table to the model still work at 50 tables, or must the right ones be found first?
+**Stage C** (`data/stage_c/`) grows the same company to 50 tables, 367 columns and 114 documents across seven more domains: customers and loyalty, marketing and web, catalogue, store operations, warehousing, people and finance. Nearly every common question now has a look-alike that answers something else. Revenue can be net sales, browser-tracked online revenue, campaign-attributed revenue or ledger revenue; stock can be in stores or in distribution centres; "satisfaction" can mean four different scores. Tables that record the same events are derived from each other, so they differ only in the ways real systems do. It is the data for the scale experiment: does describing every table to the model still work at 50 tables, or must the right ones be found first?
 
 ## How an answer is produced
 
@@ -92,13 +131,13 @@ flowchart LR
 
 | Component | Technology | Role |
 |---|---|---|
-| Web app | React, TypeScript, Vite | Chat, citation and evidence views, steward and admin consoles. Served from the API's origin. |
+| Web app | React, TypeScript, Vite | Chat with streamed progress, clickable citations and evidence views, steward and admin consoles, light and dark themes. Served from the API's origin. |
 | API | Python, FastAPI, Pydantic | Authentication, authorization, answer pipeline, source management |
 | Database | PostgreSQL 16, pgvector, pg_trgm | Application data, versioned dataset tables, document chunks and embeddings, full-text and fuzzy search, jobs, chat history |
 | Object storage | S3 (Floci emulator locally) | Uploaded source files, one object per version |
 | Job queue | SQS + dead-letter queue (Floci locally) | Asynchronous validation, loading, chunking and embedding, with idempotent workers |
-| Models | Groq (primary), Gemini (fallback); local CPU embeddings | Query planning and answer writing; semantic search without a GPU |
-| Observability | Structured logs, telemetry tables, OpenTelemetry | Per-answer traces, latency, token and cost accounting |
+| Models | `openai/gpt-oss-120b` on Groq (primary), `gemini-3.5-flash-lite` (fallback); `bge-small-en-v1.5` embeddings on the CPU | Query planning and answer writing; semantic search without a GPU |
+| Observability | Structured logs, telemetry tables, OpenTelemetry, Arize Phoenix | Per-answer traces, latency, token and cost accounting |
 
 Everything runs locally today; a single-host deployment is designed but not built ([limitations](docs/limitations.md#operations)).
 
@@ -194,7 +233,7 @@ backend/            FastAPI application, worker, migrations, tests, evaluation r
 frontend/           React + TypeScript web app
 data/               Synthetic datasets, manifests and documents (Stages A, B, C)
 evals/              Golden question sets and saved evaluation reports
-docs/               Architecture, evaluation, reliability, limitations, scale, demo
+docs/               Architecture, evaluation, reliability, limitations, scale, demo; images/ and media/ hold the screenshots and recording
 .github/workflows/  CI pipeline
 docker-compose.yml  Local PostgreSQL, AWS emulator and (optional) trace viewer
 ```
