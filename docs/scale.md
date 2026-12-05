@@ -1,9 +1,9 @@
 # What changes at 100× scale
 
-Today: 50 tables, the largest about 100,000 rows; 114 documents; a handful of users; one machine; free-tier models.
+Today: 50 tables and 367 columns, the largest table 27,270 rows; 114 documents; a handful of users; one machine; free-tier models.
 
 At 100×:
-- **Data:** about 5,000 tables, some with 10 million rows.
+- **Data:** about 5,000 tables, some with millions of rows.
 - **Documents:** about 10,000, which is several hundred thousand chunks.
 - **People:** hundreds asking at once.
 
@@ -35,8 +35,8 @@ At 100×:
 
 ## 3. Queries over large tables need a different store
 
-- **Today:** each published version is a typed Postgres table, queried read-only with a statement timeout. At 100,000 rows everything returns in milliseconds.
-- **At 10 million rows:** full scans for monthly totals approach the timeout, and heavy analytic queries compete with the app's own transactions on the same database.
+- **Today:** each published version is a typed Postgres table, queried read-only with a statement timeout. At 27,000 rows everything returns in milliseconds.
+- **At millions of rows:** full scans for monthly totals approach the timeout, and heavy analytic queries compete with the app's own transactions on the same database.
 - **Change:**
   - index the date and common filter columns when a version is loaded;
   - precompute daily aggregates for the governed metrics;

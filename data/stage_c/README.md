@@ -97,7 +97,7 @@ them, and must not be used to tune it.
 
 Volumes follow the reference company's small sales history (about 430 order lines over four
 months), not a big retailer's, so tables that count visits or credit sales stay believable next
-to the orders. The plan estimated 600+ columns and a 100,000-row table; Stage C has 450 columns
+to the orders. The plan estimated 600+ columns and a 100,000-row table; Stage C has 367 columns
 and its largest table has 27,270 rows. What the experiment depends on is the number of tables
 and how alike they are, and the size of the description the planner reads: about 11,000 tokens
 for all 50 tables.
