@@ -16,11 +16,11 @@ function formatCell(value: unknown, column: string, evidence: Evidence): string 
   return String(value);
 }
 
-export function EvidenceCard({ evidence }: { evidence: Evidence }) {
+export function EvidenceCard({ evidence, anchor }: { evidence: Evidence; anchor?: string }) {
   return (
-    <section className="evidence">
+    <section className="evidence" id={anchor}>
       <h3>
-        <span className="evidence-id">{evidence.id}</span> {evidence.title}
+        <span className="evidence-id data">{evidence.id}</span> {evidence.title}
         {evidence.unit && <span className="muted"> ({evidence.unit})</span>}
       </h3>
       {/* What the query did, in words: a wrong filter or date range is easier to spot here than
@@ -63,8 +63,8 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
           </table>
         </div>
       )}
-      <p className="small">
-        Sources:{" "}
+      <p className="small sources-line">
+        <span className="muted">Sources</span>
         {evidence.sources.map((s) => (
           <span key={String(s.source)} className="badge">
             {s.source} v{s.version}
@@ -99,15 +99,23 @@ export function citedIds(answer: string): Set<string> {
 }
 
 /** `cited` is null while the answer is still being written. */
-export function PassageCard({ passage, cited }: { passage: Passage; cited: boolean | null }) {
+export function PassageCard({
+  passage,
+  cited,
+  anchor,
+}: {
+  passage: Passage;
+  cited: boolean | null;
+  anchor?: string;
+}) {
   const state = cited === null ? "" : cited ? " cited" : " uncited";
   return (
-    <section className={`evidence passage${state}`}>
+    <section className={`evidence passage${state}`} id={anchor}>
       <h3>
-        <span className="evidence-id">{passage.id}</span> {passage.doc_title}{" "}
+        <span className="evidence-id doc">{passage.id}</span> {passage.doc_title}{" "}
         <span className="muted">› {passage.heading}</span>
       </h3>
-      <p className="small">
+      <p className="small passage-meta">
         <span className="badge">
           {passage.source} v{passage.version}
         </span>

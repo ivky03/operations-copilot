@@ -90,12 +90,14 @@ export function MetricsPage({ onSessionExpired }: Props) {
       <p className="muted">
         How the copilot is running. Counts and timings only: no questions, answers or names are shown here.
       </p>
-      <div className="window-picker" role="group" aria-label="Period">
-        {WINDOWS.map((d) => (
-          <button key={d} className={d === days ? "" : "secondary"} aria-pressed={d === days} onClick={() => setDays(d)}>
-            {d === 1 ? "Last 24 hours" : `Last ${d} days`}
-          </button>
-        ))}
+      <div className="window-picker">
+        <div className="segmented" role="group" aria-label="Period">
+          {WINDOWS.map((d) => (
+            <button key={d} className={d === days ? "current" : ""} aria-pressed={d === days} onClick={() => setDays(d)}>
+              {d === 1 ? "Last 24 hours" : `Last ${d} days`}
+            </button>
+          ))}
+        </div>
         <button className="secondary" onClick={load}>
           Refresh
         </button>
