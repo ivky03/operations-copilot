@@ -4,7 +4,7 @@
  * Each turn shows the question, the answer, and its evidence. Follow-ups ("And April?") are
  * sent with the conversation's id, and the server uses the earlier turns to understand them.
  */
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -21,13 +21,18 @@ import {
   renameConversation,
 } from "./api/client";
 import { citedIds, EvidenceCard, PassageCard } from "./Evidence";
+import { ArrowUp, ChartIcon, Check, Chevron, DocIcon, LayersIcon, Pencil, Plus, QuestionIcon, Trash } from "./Icons";
 
-const EXAMPLES = [
-  "Compare February and March net sales by country",
-  "What is our return window?",
-  "How much was refunded in April 2026, and how quickly must refunds be paid?",
-  "How many desk lamps did we sell in March?",
-  "What was the profit margin for each product in March?",
+/** Starter questions, one of each kind the copilot handles. */
+const EXAMPLES: { text: string; kind: string; Icon: typeof ChartIcon }[] = [
+  { text: "Compare February and March net sales by country", kind: "Data", Icon: ChartIcon },
+  { text: "What is our return window?", kind: "Policy", Icon: DocIcon },
+  {
+    text: "How much was refunded in April 2026, and how quickly must refunds be paid?",
+    kind: "Data and policy",
+    Icon: LayersIcon,
+  },
+  { text: "What were gross sales of the oak table in February?", kind: "Ambiguous name", Icon: QuestionIcon },
 ];
 
 const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
@@ -85,11 +90,19 @@ function PendingTurn({ progress }: { progress: Progress }) {
           const done = i < progress.steps.length - 1;
           return (
             <li key={`${step}-${i}`} className={done ? "done" : "active"}>
-              <span aria-hidden="true">{done ? "✓" : "…"}</span> {STEP_LABEL[step] ?? step}
+              <span className="step-mark" aria-hidden="true">
+                {done ? <Check size={12} /> : null}
+              </span>
+              {STEP_LABEL[step] ?? step}
             </li>
           );
         })}
-        {progress.steps.length === 0 && <li className="active">… Sending</li>}
+        {progress.steps.length === 0 && (
+          <li className="active">
+            <span className="step-mark" aria-hidden="true" />
+            Sending
+          </li>
+        )}
       </ol>
       {progress.evidence.length > 0 && (
         <div className="evidence-list">
@@ -111,6 +124,17 @@ function PendingTurn({ progress }: { progress: Progress }) {
   );
 }
 
+/** Turn "[D1]" and "[C1, C3]" in the answer into links "#cite-D1", rendered as small tags
+ *  that jump to that evidence. Only the displayed text changes; checks use the original. */
+function linkCitations(answer: string): string {
+  return answer.replace(/\[((?:[DC]\d+)(?:\s*,\s*[DC]\d+)*)\]/g, (_, ids: string) =>
+    ids
+      .split(/\s*,\s*/)
+      .map((id) => `[${id}](#cite-${id})`)
+      .join(""),
+  );
+}
+
 function Turn({
   turn,
   latest,
@@ -125,6 +149,44 @@ function Turn({
   // Cited passages first, so the reader sees what the answer used.
   const passages = [...turn.passages].sort((a, b) => Number(cited.has(b.id)) - Number(cited.has(a.id)));
   const hasEvidence = turn.evidence.length > 0 || passages.length > 0;
+  const details = useRef<HTMLDetailsElement>(null);
+  const anchor = (id: string) => `${turn.run_id}-${id}`;
+
+  function showEvidence(id: string) {
+    if (details.current) details.current.open = true;
+    requestAnimationFrame(() => {
+      const card = document.getElementById(anchor(id));
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("flash");
+      void card.offsetWidth; // restart the highlight animation
+      card.classList.add("flash");
+    });
+  }
+
+  const markdownLinks = {
+    a: ({ href, children }: { href?: string; children?: ReactNode }) => {
+      const id = href?.startsWith("#cite-") ? href.slice(6) : null;
+      if (!id) {
+        return (
+          <a href={href} target="_blank" rel="noreferrer">
+            {children}
+          </a>
+        );
+      }
+      return (
+        <button
+          type="button"
+          className={`cite ${id.startsWith("D") ? "data" : "doc"}`}
+          title={id.startsWith("D") ? "Show this computed result" : "Show this document passage"}
+          onClick={() => showEvidence(id)}
+        >
+          {children}
+        </button>
+      );
+    },
+  };
+
   return (
     <article className="turn">
       <p className="question">{turn.question}</p>
@@ -133,7 +195,10 @@ function Turn({
       )}
       <div className="answer" aria-live={latest ? "polite" : undefined}>
         <div className="answer-head">
-          <span className={`status ${status.tone}`}>{status.label}</span>
+          <span className={`status ${status.tone}`}>
+            <span className="dot" aria-hidden="true" />
+            {status.label}
+          </span>
           {turn.cached && (
             <span
               className="badge"
@@ -142,12 +207,14 @@ function Turn({
               Reused · sources unchanged
             </span>
           )}
-          <span className="muted small">{(turn.latency_ms / 1000).toFixed(1)} s</span>
+          <span className="latency">{(turn.latency_ms / 1000).toFixed(1)} s</span>
         </div>
         <div className="markdown">
           {/* react-markdown renders markdown as React elements and ignores raw HTML,
               so model-written text can't inject scripts into the page. */}
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.answer}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownLinks}>
+            {linkCitations(turn.answer)}
+          </ReactMarkdown>
         </div>
         {latest && turn.options.length > 0 && (
           <div className="options">
@@ -164,8 +231,9 @@ function Turn({
           </p>
         ))}
         {hasEvidence && (
-          <details className="evidence-details" open={latest}>
+          <details className="evidence-details" open={latest} ref={details}>
             <summary>
+              <Chevron size={14} className="chevron" />
               Evidence: {turn.evidence.length > 0 && `${turn.evidence.length} computed result(s)`}
               {turn.evidence.length > 0 && passages.length > 0 && ", "}
               {passages.length > 0 && `${passages.length} document passage(s)`}
@@ -174,7 +242,7 @@ function Turn({
               <div className="evidence-list">
                 <h2>Computed data</h2>
                 {turn.evidence.map((e) => (
-                  <EvidenceCard key={e.id} evidence={e} />
+                  <EvidenceCard key={e.id} evidence={e} anchor={anchor(e.id)} />
                 ))}
               </div>
             )}
@@ -186,7 +254,7 @@ function Turn({
                   when you ask about the past.
                 </p>
                 {passages.map((p) => (
-                  <PassageCard key={p.id} passage={p} cited={cited.has(p.id)} />
+                  <PassageCard key={p.id} passage={p} cited={cited.has(p.id)} anchor={anchor(p.id)} />
                 ))}
               </div>
             )}
@@ -224,8 +292,10 @@ function ConversationList({
   return (
     <nav className="chats" aria-label="Conversations">
       <button type="button" className="new-chat" onClick={onNew}>
-        + New chat
+        <Plus size={16} />
+        New chat
       </button>
+      {items.length > 0 && <h2 className="list-label">Recent</h2>}
       {items.length === 0 && <p className="muted small">No conversations yet.</p>}
       <ul>
         {items.map((c) => (
@@ -257,7 +327,7 @@ function ConversationList({
                       setEditing(c.id);
                     }}
                   >
-                    ✎
+                    <Pencil size={14} />
                   </button>
                   <button
                     type="button"
@@ -267,7 +337,7 @@ function ConversationList({
                       if (window.confirm(`Delete “${c.title}”? This can't be undone.`)) onDelete(c.id);
                     }}
                   >
-                    ×
+                    <Trash size={14} />
                   </button>
                 </span>
               </>
@@ -384,14 +454,18 @@ export function Chat({ onSessionExpired }: { onSessionExpired: () => void }) {
       <section className="card thread">
         {turns.length === 0 && !pending && (
           <div className="empty">
-            <h2>Ask a question about your data or policies</h2>
-            <p className="muted small">
-              Follow-ups work too: ask “Show net sales by country for March 2026”, then “And April?”
+            <h2>What would you like to know?</h2>
+            <p className="muted">
+              Ask about sales, stock, staffing or policy. Follow-ups work too: “And April?”
             </p>
             <div className="examples">
-              {EXAMPLES.map((ex) => (
-                <button key={ex} type="button" className="chip" onClick={() => void submit(ex)}>
-                  {ex}
+              {EXAMPLES.map(({ text, kind, Icon }) => (
+                <button key={text} type="button" className="suggestion" onClick={() => void submit(text)}>
+                  <span className="suggestion-kind">
+                    <Icon size={15} />
+                    {kind}
+                  </span>
+                  <span className="suggestion-text">{text}</span>
                 </button>
               ))}
             </div>
@@ -424,8 +498,14 @@ export function Chat({ onSessionExpired }: { onSessionExpired: () => void }) {
             placeholder={turns.length ? "Ask a follow-up, e.g. “And April?”" : "e.g. What is our return window?"}
             maxLength={1000}
           />
-          <button type="submit" disabled={!!pending || question.trim().length < 3}>
-            {pending ? "Working…" : "Ask"}
+          <button
+            type="submit"
+            className={pending ? "send working" : "send"}
+            aria-label={pending ? "Working" : "Ask"}
+            title={pending ? "Working…" : "Ask"}
+            disabled={!!pending || question.trim().length < 3}
+          >
+            <ArrowUp size={18} />
           </button>
         </form>
       </section>

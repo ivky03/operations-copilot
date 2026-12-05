@@ -12,6 +12,7 @@ import { AdminSourcesPage } from "./AdminSourcesPage";
 import { MetricsPage } from "./MetricsPage";
 import { NotificationBell } from "./Notifications";
 import { StewardPage } from "./StewardPage";
+import { LogoMark } from "./Icons";
 
 /** The pages each role gets besides Ask (the server enforces who may use them). */
 const ROLE_PAGES: Record<string, { hash: string; label: string }[]> = {
@@ -35,6 +36,20 @@ function useView(hashes: string[]): [string, (hash: string) => void] {
 }
 
 type Props = { session: Session; onSignOut: () => void; onSessionExpired: () => void };
+
+function greeting(now = new Date()) {
+  const h = now.getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
 
 function formatDate(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" }) : "Not published";
@@ -123,9 +138,12 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
   return (
     <>
       <header className="topbar">
-        <span className="brand">Operations Copilot</span>
+        <span className="brand">
+          <LogoMark size={26} />
+          <span>Operations Copilot</span>
+        </span>
         {rolePages.length > 0 && (
-          <nav className="views" aria-label="Pages">
+          <nav className="views segmented" aria-label="Pages">
             {[{ hash: "", label: "Ask" }, ...rolePages].map((p) => (
               <button
                 key={p.hash}
@@ -140,10 +158,16 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
         )}
         <div className="user">
           <NotificationBell onSessionExpired={onSessionExpired} />
-          <span>
-            {user.display_name} <span className="muted">· {user.role}</span>
+          <span className="who">
+            <span className="avatar" aria-hidden="true">
+              {initials(user.display_name)}
+            </span>
+            <span className="who-text">
+              <span className="who-name">{user.display_name}</span>
+              <span className="who-role">{user.role}</span>
+            </span>
           </span>
-          <button className="secondary" onClick={onSignOut}>
+          <button className="quiet" onClick={onSignOut}>
             Sign out
           </button>
         </div>
@@ -157,39 +181,45 @@ export function HomePage({ session, onSignOut, onSessionExpired }: Props) {
         <MetricsPage onSessionExpired={onSessionExpired} />
       ) : (
         <main className="page">
-          <h1>Welcome, {user.display_name.split(" ")[0]}</h1>
-          <p className="muted">
-            Groups:{" "}
-            {user.groups.length ? (
-              user.groups.map((g) => (
-                <span key={g} className="badge">
-                  {g}
-                </span>
-              ))
-            ) : (
-              <span className="badge">none</span>
-            )}
-          </p>
+          <div className="page-head">
+            <h1>
+              {greeting()}, {user.display_name.split(" ")[0]}
+            </h1>
+            <p className="groups">
+              <span className="muted">Answering from</span>
+              {user.groups.length ? (
+                user.groups.map((g) => (
+                  <span key={g} className="badge group">
+                    {g}
+                  </span>
+                ))
+              ) : (
+                <span className="badge">no groups</span>
+              )}
+              <span className="muted">sources</span>
+            </p>
+          </div>
           <Chat onSessionExpired={onSessionExpired} />
 
           <details className="sources-panel">
             <summary>
-              Sources you can access {sources ? `(${sources.length})` : ""}
+              <span>Sources you can access</span>
+              {sources && <span className="count">{sources.length}</span>}
             </summary>
-            <p className="muted">Sources restricted to other groups are not shown.</p>
+            <p className="muted small">Sources restricted to other groups are not shown.</p>
 
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          {!sources && !error && <p className="muted">Loading sources…</p>}
-          {sources && (
-            <div className="grid">
-              <SourceTable title="Datasets" items={datasets} onFollow={toggleFollow} />
-              <SourceTable title="Documents" items={documents} onFollow={toggleFollow} />
-            </div>
-          )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {!sources && !error && <p className="muted">Loading sources…</p>}
+            {sources && (
+              <div className="grid">
+                <SourceTable title="Datasets" items={datasets} onFollow={toggleFollow} />
+                <SourceTable title="Documents" items={documents} onFollow={toggleFollow} />
+              </div>
+            )}
           </details>
         </main>
       )}

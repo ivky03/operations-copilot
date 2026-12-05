@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { ApiError, login, type Session } from "./api/client";
+import { LogoMark } from "./Icons";
 
 type Props = { onLoggedIn: (session: Session) => void };
 
@@ -24,29 +25,42 @@ export function LoginPage({ onLoggedIn }: Props) {
 
   return (
     <main className="login">
-      <form className="card login-card" onSubmit={handleSubmit} noValidate>
-        <h1 className="brand">Operations Copilot</h1>
-        <p className="muted">Sign in to ask questions about the company data and documents you can access.</p>
+      <form className="login-card" onSubmit={handleSubmit} noValidate>
+        <div className="login-mark">
+          <LogoMark size={64} />
+        </div>
+        <h1>Operations Copilot</h1>
+        <p className="login-lede">
+          Answers from your company's approved data and documents, with the working shown.
+        </p>
 
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        {/* One grouped field box, as in system sign-in sheets. The labels stay for screen readers. */}
+        <div className="field-group">
+          <label htmlFor="email" className="visually-hidden">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <label htmlFor="password" className="visually-hidden">
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
         {/* role="alert" makes screen readers announce the error when it appears */}
         {error && (
@@ -55,9 +69,14 @@ export function LoginPage({ onLoggedIn }: Props) {
           </p>
         )}
 
-        <button type="submit" disabled={submitting || !email || !password}>
+        <button type="submit" className="primary-large" disabled={submitting || !email || !password}>
           {submitting ? "Signing in…" : "Sign in"}
         </button>
+        <ul className="login-points" aria-label="What it does">
+          <li>Numbers are calculated by code, never by the model</li>
+          <li>Every figure and quote links to its source</li>
+          <li>You only see what your groups can access</li>
+        </ul>
         <p className="fine-print">Demo environment with synthetic data.</p>
       </form>
     </main>
