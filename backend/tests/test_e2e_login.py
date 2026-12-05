@@ -5,6 +5,7 @@ then drives Chrome with Playwright the way a person would. Skipped automatically
 frontend hasn't been built or Chrome isn't installed.
 """
 
+import re
 import socket
 import threading
 import time
@@ -71,6 +72,13 @@ def sign_in(page, email: str, password: str) -> None:
     page.get_by_role("button", name="Sign in").click()
 
 
+def greeted(page, first_name: str) -> None:
+    """The home page greets by first name ("Good morning, Olivia"); the greeting follows the clock."""
+    page.get_by_role(
+        "heading", level=1, name=re.compile(rf"^Good (morning|afternoon|evening), {first_name}$")
+    ).wait_for()
+
+
 def open_sources(page) -> None:
     """The source list is in a collapsible section below the question box."""
     page.get_by_text("Sources you can access").click()
@@ -85,20 +93,20 @@ def test_sign_in_shows_only_the_sources_your_groups_can_read(live_app, page):
     assert page.get_by_role("alert").inner_text() == "Invalid email or password."
 
     sign_in(page, OPS, passwords[OPS])
-    page.get_by_text("Welcome, Olivia").wait_for()
+    greeted(page, "Olivia")
     open_sources(page)
     assert page.locator(".sources-panel tbody tr").count() == 13
     assert page.get_by_text("shipping-and-delivery").count() == 1
     assert page.get_by_text("finance-margin-targets").count() == 0
 
     page.reload()  # the server-side session survives a refresh
-    page.get_by_text("Welcome, Olivia").wait_for()
+    greeted(page, "Olivia")
 
     page.get_by_role("button", name="Sign out").click()
     page.get_by_label("Email").wait_for()
 
     sign_in(page, FIN, passwords[FIN])
-    page.get_by_text("Welcome, Felix").wait_for()
+    greeted(page, "Felix")
     open_sources(page)
     assert page.locator(".sources-panel tbody tr").count() == 12
     assert page.get_by_text("finance-margin-targets").count() == 1
@@ -208,7 +216,7 @@ def test_conversation_follow_up_reopen_rename_delete(live_app, page):
 
         sidebar = page.locator(".sidebar")
         sidebar.get_by_text("Ireland net sales in March 2026?").wait_for()
-        sidebar.get_by_role("button", name="+ New chat").click()
+        sidebar.get_by_role("button", name="New chat").click()
         assert page.locator(".turn").count() == 0
         box.fill("Something vague")
         box.press("Enter")
@@ -364,13 +372,13 @@ def test_an_admin_registers_a_new_dataset_and_a_steward_publishes_it(worker_thre
     page.get_by_role("button", name="Sign out").click()
 
     sign_in(page, OPS, passwords[OPS])
-    page.get_by_text("Welcome, Olivia").wait_for()
+    greeted(page, "Olivia")
     open_sources(page)
     assert page.get_by_text("suppliers", exact=True).count() == 1
     page.get_by_role("button", name="Sign out").click()
 
     sign_in(page, FIN, passwords[FIN])  # not granted to Finance
-    page.get_by_text("Welcome, Felix").wait_for()
+    greeted(page, "Felix")
     open_sources(page)
     assert page.get_by_text("suppliers", exact=True).count() == 0
 

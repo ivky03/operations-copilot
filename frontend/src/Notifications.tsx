@@ -54,7 +54,6 @@ export function NotificationBell({ onSessionExpired }: { onSessionExpired: () =>
         className="icon-button"
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         title="Notifications"
         onClick={() => {
           setOpen(!open);
@@ -62,8 +61,9 @@ export function NotificationBell({ onSessionExpired }: { onSessionExpired: () =>
         }}
       >
         <Bell size={19} />
+        <span className="visually-hidden">Notifications</span>
         {unread > 0 && (
-          <span className="unread" aria-hidden="true">
+          <span className="unread" aria-label={`${unread} unread`}>
             {unread}
           </span>
         )}
